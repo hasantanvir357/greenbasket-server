@@ -15,6 +15,8 @@ app.use(
   })
 );
 app.use(express.json());
+import productRoutes from './routes/productRoutes.js';
+app.use('/api/products', productRoutes);
 
 app.get('/', (req, res) => {
   res.status(200).json({
