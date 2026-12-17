@@ -1,26 +1,16 @@
-const express = require('express');
-const router = express.Router();
-// ধরো তোমার Product মডেল ও auth/role মিডলওয়্যার আছে:
-// const Product = require("../models/Product");
-// const { protect, authorize } = require("../middleware/auth");
+import express from 'express';
+import Product from '../models/Product.js';
+import { protect, authorizeRoles } from '../middleware/authMiddleware.js';
+import { getProducts, getProductById } from '../controllers/productController.js';
 
-// Public catalog: default approved items only
-router.get('/', async (req, res) => {
-  try {
-    const filter = req.query.includeAll === 'true' ? {} : { approvalStatus: 'approved' };
-    if (req.query.category && req.query.category !== 'All') {
-      filter.category = req.query.category;
-    }
-    const limit = Math.min(Number(req.query.limit) || 50, 100);
-    const products = await Product.find(filter).sort({ createdAt: -1 }).limit(limit);
-    res.json({ success: true, products });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
+const router = express.Router();
+
+// Public catalog: seed (data/products.json) + database products
+router.get('/', getProducts);
+router.get('/:id', getProductById);
 
 // Manager creates product -> always starts as 'pending'
-router.post('/', protect, authorize('store_manager', 'admin'), async (req, res) => {
+router.post('/', protect, authorizeRoles('store_manager', 'admin'), async (req, res) => {
   try {
     const product = await Product.create({
       ...req.body,
@@ -35,7 +25,7 @@ router.post('/', protect, authorize('store_manager', 'admin'), async (req, res) 
 });
 
 // Manager edits/deletes ONLY their own product; Admin can edit/delete any
-router.put('/:id', protect, authorize('store_manager', 'admin'), async (req, res) => {
+router.put('/:id', protect, authorizeRoles('store_manager', 'admin'), async (req, res) => {
   try {
     const item = await Product.findById(req.params.id);
     if (!item) return res.status(404).json({ success: false, message: 'Not found' });
@@ -59,7 +49,7 @@ router.put('/:id', protect, authorize('store_manager', 'admin'), async (req, res
   }
 });
 
-router.delete('/:id', protect, authorize('store_manager', 'admin'), async (req, res) => {
+router.delete('/:id', protect, authorizeRoles('store_manager', 'admin'), async (req, res) => {
   try {
     const item = await Product.findById(req.params.id);
     if (!item) return res.status(404).json({ success: false, message: 'Not found' });
@@ -77,7 +67,7 @@ router.delete('/:id', protect, authorize('store_manager', 'admin'), async (req, 
 });
 
 // Admin approval endpoint
-router.patch('/:id/approval', protect, authorize('admin'), async (req, res) => {
+router.patch('/:id/approval', protect, authorizeRoles('admin'), async (req, res) => {
   try {
     const { approvalStatus } = req.body;
     if (!['pending', 'approved', 'rejected'].includes(approvalStatus)) {
@@ -91,4 +81,4 @@ router.patch('/:id/approval', protect, authorize('admin'), async (req, res) => {
   }
 });
 
-module.exports = router;
+export default router;

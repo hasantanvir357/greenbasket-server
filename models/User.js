@@ -23,6 +23,10 @@ const userSchema = new mongoose.Schema(
       required: true,
       minlength: 6,
     },
+    googleId: {
+      type: String,
+      default: '',
+    },
     role: {
       type: String,
       enum: ['customer', 'store_manager', 'admin'],

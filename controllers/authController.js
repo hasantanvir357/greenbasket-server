@@ -133,6 +133,72 @@ export const loginUser = async (req, res) => {
   }
 };
 
+export const googleLogin = async (req, res) => {
+  try {
+    const { email, name, photoURL, googleId } = req.body;
+
+    if (!email || !googleId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email and googleId are required',
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
+    let user = await User.findOne({
+      $or: [{ email: normalizedEmail }, { googleId }],
+    });
+
+    if (!user) {
+      // Password is schema-required but unused for Google accounts
+      const randomPassword = await bcrypt.hash(Math.random().toString(36).slice(2), 10);
+      user = await User.create({
+        name: (name || normalizedEmail.split('@')[0]).trim(),
+        email: normalizedEmail,
+        photoURL: photoURL?.trim() || '',
+        password: randomPassword,
+        googleId,
+        role: 'customer',
+      });
+    } else if (!user.googleId) {
+      // Existing account: link Google id, keep existing role
+      user.googleId = googleId;
+      if (!user.photoURL && photoURL) user.photoURL = photoURL.trim();
+      await user.save();
+    }
+
+    if (!user.isActive) {
+      return res.status(403).json({
+        success: false,
+        message: 'Your account is deactivated. Please contact admin.',
+      });
+    }
+
+    const token = generateToken(user._id, user.role);
+
+    res.status(200).json({
+      success: true,
+      message: 'Login successful',
+      token,
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        photoURL: user.photoURL,
+        role: user.role,
+        assignedStore: user.assignedStore,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Google login failed',
+      error: error.message,
+    });
+  }
+};
+
 export const getCurrentUser = async (req, res) => {
   res.status(200).json({
     success: true,

@@ -12,6 +12,12 @@ const productSchema = new mongoose.Schema(
     stock: { type: Number, required: true, default: 0, min: 0 },
     image: { type: String, required: true },
     isFeatured: { type: Boolean, default: false },
+    managerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    approvalStatus: {
+      type: String,
+      enum: ['pending', 'approved', 'rejected'],
+      default: 'approved',
+    },
   },
   { timestamps: true }
 );

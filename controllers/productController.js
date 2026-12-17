@@ -1,4 +1,37 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import Product from '../models/Product.js';
+
+const dataPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '../data/products.json');
+
+const loadSeedProducts = () => {
+  try {
+    return JSON.parse(fs.readFileSync(dataPath, 'utf8'));
+  } catch {
+    return [];
+  }
+};
+
+// Same shape for seed (JSON) and database products
+const normalize = (p) => {
+  const o = p.toObject ? p.toObject() : p;
+  return {
+    id: o.id || String(o._id),
+    name: o.name,
+    category: o.category,
+    storeName: o.storeName,
+    unit: o.unit,
+    price: o.price,
+    discountPrice: o.discountPrice ?? null,
+    stock: o.stock ?? 0,
+    image: o.image,
+    description: o.description,
+    isFeatured: Boolean(o.isFeatured),
+    approvalStatus: o.approvalStatus || 'approved',
+    createdAt: o.createdAt || null,
+  };
+};
 
 export const getProducts = async (req, res) => {
   try {
@@ -11,61 +44,57 @@ export const getProducts = async (req, res) => {
       inStock,
       featured,
       discounted,
+      includeAll,
       page = 1,
       limit = 8,
     } = req.query;
 
-    const filter = {};
+    let dbProducts = [];
+    try {
+      dbProducts = await Product.find();
+    } catch {
+      dbProducts = []; // DB unavailable: serve seed data only
+    }
 
-    if (search.trim()) {
-      filter.$or = [
-        { name: { $regex: search.trim(), $options: 'i' } },
-        { description: { $regex: search.trim(), $options: 'i' } },
-        { category: { $regex: search.trim(), $options: 'i' } },
-      ];
+    let items = [...loadSeedProducts(), ...dbProducts].map(normalize);
+
+    if (includeAll !== 'true') {
+      items = items.filter((p) => p.approvalStatus === 'approved');
     }
 
     if (category && category !== 'All') {
-      filter.category = { $regex: `^${category}$`, $options: 'i' };
+      const cat = category.trim().toLowerCase();
+      items = items.filter((p) => (p.category || '').toLowerCase() === cat);
+    }
+
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      items = items.filter((p) =>
+        `${p.name} ${p.description} ${p.category}`.toLowerCase().includes(q)
+      );
     }
 
     if (store) {
-      filter.storeName = { $regex: store, $options: 'i' };
+      const s = store.trim().toLowerCase();
+      items = items.filter((p) => (p.storeName || '').toLowerCase().includes(s));
     }
 
-    if (minPrice !== undefined || maxPrice !== undefined) {
-      filter.price = {};
-      if (minPrice !== undefined && minPrice !== '') {
-        filter.price.$gte = Number(minPrice);
-      }
-      if (maxPrice !== undefined && maxPrice !== '') {
-        filter.price.$lte = Number(maxPrice);
-      }
-      if (Object.keys(filter.price).length === 0) {
-        delete filter.price;
-      }
+    if (minPrice !== undefined && minPrice !== '') {
+      items = items.filter((p) => p.price >= Number(minPrice));
     }
+    if (maxPrice !== undefined && maxPrice !== '') {
+      items = items.filter((p) => p.price <= Number(maxPrice));
+    }
+    if (inStock === 'true') items = items.filter((p) => p.stock > 0);
+    if (featured === 'true') items = items.filter((p) => p.isFeatured);
+    if (discounted === 'true') items = items.filter((p) => p.discountPrice > 0);
 
-    if (inStock === 'true') {
-      filter.stock = { $gt: 0 };
-    }
-
-    if (featured === 'true') {
-      filter.isFeatured = true;
-    }
-
-    if (discounted === 'true') {
-      filter.discountPrice = { $ne: null, $gt: 0 };
-    }
+    items.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
     const pageNum = Math.max(1, Number(page) || 1);
     const limitNum = Math.max(1, Number(limit) || 8);
-    const skip = (pageNum - 1) * limitNum;
-
-    const [products, total] = await Promise.all([
-      Product.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limitNum),
-      Product.countDocuments(filter),
-    ]);
+    const total = items.length;
+    const products = items.slice((pageNum - 1) * limitNum, pageNum * limitNum);
 
     res.status(200).json({
       success: true,
@@ -88,6 +117,11 @@ export const getProducts = async (req, res) => {
 
 export const getProductById = async (req, res) => {
   try {
+    const seed = loadSeedProducts().find((p) => p.id === req.params.id);
+    if (seed) {
+      return res.status(200).json({ success: true, product: normalize(seed) });
+    }
+
     const product = await Product.findById(req.params.id);
 
     if (!product) {
@@ -99,7 +133,7 @@ export const getProductById = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      product,
+      product: normalize(product),
     });
   } catch (error) {
     res.status(400).json({
