@@ -1,29 +1,16 @@
-const express = require('express');
+import express from 'express';
+import { protect, authorizeRoles } from '../middleware/authMiddleware.js';
+import { getUsers, updateUserRole, deleteUser } from '../controllers/userController.js';
+
 const router = express.Router();
-// const User = require("../models/User");
-// const { protect, authorize } = require("../middleware/auth");
 
-router.get('/', protect, authorize('admin'), async (req, res) => {
-  try {
-    const users = await User.find().select('-password').sort({ createdAt: -1 });
-    res.json({ success: true, users });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
+// Admin: users list + customer/manager counts
+router.get('/', protect, authorizeRoles('admin'), getUsers);
 
-router.patch('/:id/role', protect, authorize('admin'), async (req, res) => {
-  try {
-    const { role } = req.body;
-    if (!['customer', 'store_manager', 'admin'].includes(role)) {
-      return res.status(400).json({ success: false, message: 'Invalid role' });
-    }
-    const user = await User.findByIdAndUpdate(req.params.id, { role }, { new: true }).select('-password');
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
-    res.json({ success: true, user });
-  } catch (err) {
-    res.status(400).json({ success: false, message: err.message });
-  }
-});
+// Admin: change a user's role (and optionally their assigned store)
+router.patch('/:id/role', protect, authorizeRoles('admin'), updateUserRole);
 
-module.exports = router;
+// Admin: delete a user (self-deletion is blocked in the controller)
+router.delete('/:id', protect, authorizeRoles('admin'), deleteUser);
+
+export default router;

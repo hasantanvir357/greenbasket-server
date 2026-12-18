@@ -37,10 +37,10 @@ export const registerUser = async (req, res) => {
       });
     }
 
-    // Normal User -> customer, Store Manager -> store_manager (admin is never self-assigned)
+    // Normal User -> customer, Store Manager -> manager (admin is never self-assigned)
     let normalizedRole = 'customer';
-    if (role === 'store_manager' || role === 'Store Manager') {
-      normalizedRole = 'store_manager';
+    if (role === 'manager' || role === 'store_manager' || role === 'Store Manager') {
+      normalizedRole = 'manager';
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -51,7 +51,7 @@ export const registerUser = async (req, res) => {
       photoURL: photoURL?.trim() || '',
       password: hashedPassword,
       role: normalizedRole,
-      assignedStore: normalizedRole === 'store_manager' ? assignedStore?.trim() || '' : '',
+      assignedStore: normalizedRole === 'manager' ? assignedStore?.trim() || '' : '',
     });
 
     res.status(201).json({
@@ -165,6 +165,8 @@ export const googleLogin = async (req, res) => {
       // Existing account: link Google id, keep existing role
       user.googleId = googleId;
       if (!user.photoURL && photoURL) user.photoURL = photoURL.trim();
+      // Legacy role value no longer in the schema enum -> migrate on write
+      if (user.role === 'store_manager') user.role = 'manager';
       await user.save();
     }
 

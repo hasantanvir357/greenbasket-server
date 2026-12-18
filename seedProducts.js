@@ -8,10 +8,11 @@ const seedPath = path.resolve('data/products.json');
 const rawItems = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
 
 async function run() {
-  if (!process.env.MONGO_URI) {
+  const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
+  if (!mongoUri) {
     throw new Error('MONGO_URI is missing in .env');
   }
-  await mongoose.connect(process.env.MONGO_URI);
+  await mongoose.connect(mongoUri, { dbName: process.env.DB_NAME || 'GreenBasket' });
 
   for (const item of rawItems) {
     const doc = {

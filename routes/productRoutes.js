@@ -1,16 +1,21 @@
 import express from 'express';
 import Product from '../models/Product.js';
 import { protect, authorizeRoles } from '../middleware/authMiddleware.js';
-import { getProducts, getProductById } from '../controllers/productController.js';
+import { getProducts, getProductById, getMyProducts } from '../controllers/productController.js';
 
 const router = express.Router();
 
 // Public catalog: seed (data/products.json) + database products
 router.get('/', getProducts);
+
+// Manager: their own products (must be registered before '/:id')
+// ('store_manager' accepted for accounts created before the role rename)
+router.get('/mine', protect, authorizeRoles('manager', 'store_manager', 'admin'), getMyProducts);
+
 router.get('/:id', getProductById);
 
 // Manager creates product -> always starts as 'pending'
-router.post('/', protect, authorizeRoles('store_manager', 'admin'), async (req, res) => {
+router.post('/', protect, authorizeRoles('manager', 'store_manager', 'admin'), async (req, res) => {
   try {
     const product = await Product.create({
       ...req.body,
@@ -25,7 +30,7 @@ router.post('/', protect, authorizeRoles('store_manager', 'admin'), async (req, 
 });
 
 // Manager edits/deletes ONLY their own product; Admin can edit/delete any
-router.put('/:id', protect, authorizeRoles('store_manager', 'admin'), async (req, res) => {
+router.put('/:id', protect, authorizeRoles('manager', 'store_manager', 'admin'), async (req, res) => {
   try {
     const item = await Product.findById(req.params.id);
     if (!item) return res.status(404).json({ success: false, message: 'Not found' });
@@ -41,7 +46,7 @@ router.put('/:id', protect, authorizeRoles('store_manager', 'admin'), async (req
         ...req.body,
         approvalStatus: req.user.role === 'admin' ? req.body.approvalStatus || item.approvalStatus : 'pending',
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
     res.json({ success: true, product: updated });
   } catch (err) {
@@ -49,7 +54,7 @@ router.put('/:id', protect, authorizeRoles('store_manager', 'admin'), async (req
   }
 });
 
-router.delete('/:id', protect, authorizeRoles('store_manager', 'admin'), async (req, res) => {
+router.delete('/:id', protect, authorizeRoles('manager', 'store_manager', 'admin'), async (req, res) => {
   try {
     const item = await Product.findById(req.params.id);
     if (!item) return res.status(404).json({ success: false, message: 'Not found' });
@@ -73,7 +78,7 @@ router.patch('/:id/approval', protect, authorizeRoles('admin'), async (req, res)
     if (!['pending', 'approved', 'rejected'].includes(approvalStatus)) {
       return res.status(400).json({ success: false, message: 'Invalid status' });
     }
-    const product = await Product.findByIdAndUpdate(req.params.id, { approvalStatus }, { new: true });
+    const product = await Product.findByIdAndUpdate(req.params.id, { approvalStatus }, { returnDocument: 'after' });
     if (!product) return res.status(404).json({ success: false, message: 'Not found' });
     res.json({ success: true, product });
   } catch (err) {

@@ -143,3 +143,27 @@ export const getProductById = async (req, res) => {
     });
   }
 };
+
+// GET /api/products/mine - products owned by the logged-in manager
+export const getMyProducts = async (req, res) => {
+  try {
+    const products = await Product.find({ managerId: req.user._id }).sort({
+      createdAt: -1,
+    });
+
+    res.status(200).json({
+      success: true,
+      products: products.map((p) => ({
+        ...normalize(p),
+        managerId: p.managerId ? String(p.managerId) : '',
+        seedId: p.seedId || null,
+      })),
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch your products',
+      error: error.message,
+    });
+  }
+};

@@ -4,11 +4,15 @@ import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import authRoutes from './routes/authRoutes.js';
 import productRoutes from './routes/productRoutes.js';
+import orderRoutes from './routes/orderRoutes.js';
+import userRoutes from './routes/userRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const DB_NAME = process.env.DB_NAME || 'GreenBasket';
 
 app.use(
   cors({
@@ -19,6 +23,9 @@ app.use(
 app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.get('/', (req, res) => {
   res.status(200).json({
@@ -27,11 +34,31 @@ app.get('/', (req, res) => {
   });
 });
 
+// Unknown routes -> JSON (never an HTML error page)
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: `Route not found: ${req.method} ${req.originalUrl}`,
+  });
+});
+
+// Central error handler -> JSON (never an HTML error page)
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.status || 500).json({
+    success: false,
+    message: err.message || 'Internal server error',
+  });
+});
+
 async function startServer() {
   try {
-    if (process.env.MONGO_URI) {
-      await mongoose.connect(process.env.MONGO_URI);
-      console.log('MongoDB connected successfully');
+    const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
+
+    if (mongoUri) {
+      await mongoose.connect(mongoUri, { dbName: DB_NAME });
+      console.log(`MongoDB connected successfully (db: ${DB_NAME})`);
     } else {
       console.log('MONGO_URI missing in .env; starting server without DB');
     }

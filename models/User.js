@@ -29,7 +29,7 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['customer', 'store_manager', 'admin'],
+      enum: ['customer', 'manager', 'admin'],
       default: 'customer',
     },
     assignedStore: {
