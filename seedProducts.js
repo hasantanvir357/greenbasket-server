@@ -8,10 +8,10 @@ const seedPath = path.resolve('data/products.json');
 const rawItems = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
 
 async function run() {
-  if (!process.env.MONGODB_URI) {
-    throw new Error('MONGODB_URI is missing in .env');
+  if (!process.env.MONGO_URI) {
+    throw new Error('MONGO_URI is missing in .env');
   }
-  await mongoose.connect(process.env.MONGODB_URI);
+  await mongoose.connect(process.env.MONGO_URI);
 
   for (const item of rawItems) {
     const doc = {
