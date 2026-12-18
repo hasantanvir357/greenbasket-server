@@ -29,6 +29,14 @@ const restoreStock = async (order) => {
 // POST /api/orders - place an order (validates stock, deducts it atomically)
 export const createOrder = async (req, res) => {
   try {
+    // Buyer orders are customer-only; managers/admins must not place them
+    if (req.user.role !== 'customer') {
+      return res.status(403).json({
+        success: false,
+        message: 'Only customers can place orders',
+      });
+    }
+
     const rawItems = Array.isArray(req.body.items) ? req.body.items : [];
     if (rawItems.length === 0) {
       return res.status(400).json({

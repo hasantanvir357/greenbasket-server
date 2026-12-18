@@ -1,8 +1,17 @@
 import express from 'express';
 import { protect, authorizeRoles } from '../middleware/authMiddleware.js';
-import { getUsers, updateUserRole, deleteUser } from '../controllers/userController.js';
+import {
+  getUsers,
+  updateUserRole,
+  deleteUser,
+  updateMyProfile,
+} from '../controllers/userController.js';
 
 const router = express.Router();
+
+// Any logged-in role (customer/manager/admin): update own name + photoURL
+router.patch('/me', protect, updateMyProfile);
+router.patch('/profile', protect, updateMyProfile);
 
 // Admin: users list + customer/manager counts
 router.get('/', protect, authorizeRoles('admin'), getUsers);

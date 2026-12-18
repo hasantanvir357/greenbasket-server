@@ -49,6 +49,8 @@ const orderSchema = new mongoose.Schema(
     },
     // Demo/checkout-preview orders never touch real stock
     isDummy: { type: Boolean, default: false },
+    // Stripe Checkout session that paid for this order (set by /api/payments)
+    stripeSessionId: { type: String, default: '', index: true },
   },
   { timestamps: true }
 );

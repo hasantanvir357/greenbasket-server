@@ -28,7 +28,7 @@ router.get(
   getManagerOrders
 );
 
-// Customer (any authenticated user): place an order
+// Customer: place an order (managers/admins are rejected with 403 in the controller)
 router.post('/', protect, createOrder);
 
 // Owner cancels a pending/confirmed order and stock is restored

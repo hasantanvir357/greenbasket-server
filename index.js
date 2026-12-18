@@ -7,6 +7,8 @@ import productRoutes from './routes/productRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import paymentRoutes from './routes/paymentRoutes.js';
+import assistantRoutes from './routes/assistantRoutes.js';
 
 dotenv.config();
 
@@ -20,12 +22,22 @@ app.use(
     credentials: true,
   })
 );
+
+// Stripe webhook needs the raw body for signature verification.
+// Registered before express.json so the payload arrives as a Buffer.
+if (process.env.STRIPE_WEBHOOK_SECRET) {
+  app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
+}
+
 app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api/assistant', assistantRoutes);
+app.use('/api/chat', assistantRoutes); // alias
 
 app.get('/', (req, res) => {
   res.status(200).json({
