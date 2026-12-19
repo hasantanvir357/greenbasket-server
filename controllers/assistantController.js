@@ -382,6 +382,27 @@ const callOpenRouter = async (apiKey, systemPrompt, history, message) => {
   return text;
 };
 
+// Groq exposes an OpenAI-compatible chat completions API
+const callGroq = async (apiKey, systemPrompt, history, message) => {
+  const model = process.env.GROQ_MODEL || 'llama-3.1-8b-instant';
+  const data = await postJSON(
+    'https://api.groq.com/openai/v1/chat/completions',
+    {
+      model,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        ...history,
+        { role: 'user', content: message },
+      ],
+      max_tokens: 700,
+    },
+    { Authorization: `Bearer ${apiKey}` }
+  );
+  const text = data?.choices?.[0]?.message?.content?.trim();
+  if (!text) throw new Error('Groq returned an empty response');
+  return text;
+};
+
 // ---------------------------------------------------------------------------
 // POST /api/assistant - chat with the GreenBasket Grocery Assistant
 // ---------------------------------------------------------------------------
@@ -406,7 +427,7 @@ export const chat = async (req, res) => {
         reply = await callGemini(geminiKey, systemPrompt, history, message);
         source = 'gemini';
       } catch (err) {
-        console.error('Gemini call failed, using rule-based fallback:', err.message);
+        console.error('Gemini call failed:', err.message);
       }
     }
     if (!reply && openRouterKey) {
@@ -414,7 +435,16 @@ export const chat = async (req, res) => {
         reply = await callOpenRouter(openRouterKey, systemPrompt, history, message);
         source = 'openrouter';
       } catch (err) {
-        console.error('OpenRouter call failed, using rule-based fallback:', err.message);
+        console.error('OpenRouter call failed:', err.message);
+      }
+    }
+    const groqKey = process.env.GROQ_API_KEY;
+    if (!reply && groqKey) {
+      try {
+        reply = await callGroq(groqKey, systemPrompt, history, message);
+        source = 'groq';
+      } catch (err) {
+        console.error('Groq call failed, using rule-based fallback:', err.message);
       }
     }
     if (!reply) {
