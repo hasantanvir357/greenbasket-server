@@ -1,9 +1,75 @@
 import express from 'express';
 import Product from '../models/Product.js';
 import { protect, authorizeRoles } from '../middleware/authMiddleware.js';
-import { getProducts, getProductById, getMyProducts } from '../controllers/productController.js';
+import {
+  getProducts,
+  getProductById,
+  getMyProducts,
+  loadSeedProducts,
+} from '../controllers/productController.js';
 
 const router = express.Router();
+
+const APPROVAL_STATUSES = ['pending', 'approved', 'rejected'];
+const PRODUCT_FIELDS = [
+  'name',
+  'description',
+  'category',
+  'storeName',
+  'unit',
+  'price',
+  'discountPrice',
+  'stock',
+  'image',
+  'isFeatured',
+  'approvalStatus',
+];
+const MAX_IMAGE_LENGTH = 2_000_000;
+const DATA_URI_REGEX = /^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$/i;
+
+const badRequest = (message) => Object.assign(new Error(message), { status: 400 });
+
+// image is optional: an http(s) URL, empty string, or a safe base64 image data-URI
+const isValidImage = (value) => {
+  if (typeof value !== 'string' || value.length > MAX_IMAGE_LENGTH) return false;
+  if (value === '') return true;
+  if (DATA_URI_REGEX.test(value)) return true;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+const productInput = (body = {}) => {
+  const input = {};
+  for (const field of PRODUCT_FIELDS) {
+    if (body[field] !== undefined) input[field] = body[field];
+  }
+  if (input.image !== undefined && !isValidImage(input.image)) {
+    throw badRequest('image must be a valid http(s) URL or image data-URI');
+  }
+  if (input.approvalStatus !== undefined && !APPROVAL_STATUSES.includes(input.approvalStatus)) {
+    throw badRequest('Invalid approvalStatus');
+  }
+  return input;
+};
+
+const isObjectId = (id) => /^[0-9a-fA-F]{24}$/.test(String(id));
+const productFilter = (id) => (isObjectId(id) ? { _id: id } : { seedId: id });
+
+// Accept an ObjectId or a seedId (e.g. gb-veg-01) without casting the latter.
+const findProduct = (id) => {
+  if (isObjectId(id)) return Product.findById(id);
+  if (loadSeedProducts().some((p) => p.id === id || p.seedId === id)) {
+    return Product.findOne({ seedId: id });
+  }
+  return Promise.resolve(null);
+};
+
+const sendError = (res, err) =>
+  res.status(err.status || 400).json({ success: false, message: err.message });
 
 // Public catalog: seed (data/products.json) + database products
 router.get('/', getProducts);
@@ -14,25 +80,27 @@ router.get('/mine', protect, authorizeRoles('manager', 'store_manager', 'admin')
 
 router.get('/:id', getProductById);
 
-// Manager creates product -> always starts as 'pending'
+// Manager creates product -> pending until an admin approves it
 router.post('/', protect, authorizeRoles('manager', 'store_manager', 'admin'), async (req, res) => {
   try {
+    const input = productInput(req.body);
+    const isAdmin = req.user.role === 'admin';
     const product = await Product.create({
-      ...req.body,
+      ...input,
       managerId: req.user._id || req.user.id,
       storeName: req.body.storeName || req.user.assignedStore || 'GreenBasket Store',
-      approvalStatus: req.user.role === 'admin' ? 'approved' : 'pending',
+      approvalStatus: isAdmin ? input.approvalStatus || 'approved' : 'pending',
     });
     res.status(201).json({ success: true, product });
   } catch (err) {
-    res.status(400).json({ success: false, message: err.message });
+    sendError(res, err);
   }
 });
 
 // Manager edits/deletes ONLY their own product; Admin can edit/delete any
-router.put('/:id', protect, authorizeRoles('manager', 'store_manager', 'admin'), async (req, res) => {
+const updateProduct = async (req, res) => {
   try {
-    const item = await Product.findById(req.params.id);
+    const item = await findProduct(req.params.id);
     if (!item) return res.status(404).json({ success: false, message: 'Not found' });
 
     const uid = String(req.user._id || req.user.id);
@@ -40,23 +108,29 @@ router.put('/:id', protect, authorizeRoles('manager', 'store_manager', 'admin'),
       return res.status(403).json({ success: false, message: 'Not allowed' });
     }
 
+    const input = productInput(req.body);
+    const approvalStatus =
+      req.user.role === 'admin'
+        ? input.approvalStatus || item.approvalStatus || 'approved'
+        : 'pending';
+
     const updated = await Product.findByIdAndUpdate(
-      req.params.id,
-      {
-        ...req.body,
-        approvalStatus: req.user.role === 'admin' ? req.body.approvalStatus || item.approvalStatus : 'pending',
-      },
-      { returnDocument: 'after' }
+      item._id,
+      { ...input, approvalStatus },
+      { returnDocument: 'after', runValidators: true }
     );
-    res.json({ success: true, product: updated });
+    return res.json({ success: true, product: updated });
   } catch (err) {
-    res.status(400).json({ success: false, message: err.message });
+    return sendError(res, err);
   }
-});
+};
+
+router.put('/:id', protect, authorizeRoles('manager', 'store_manager', 'admin'), updateProduct);
+router.patch('/:id', protect, authorizeRoles('manager', 'store_manager', 'admin'), updateProduct);
 
 router.delete('/:id', protect, authorizeRoles('manager', 'store_manager', 'admin'), async (req, res) => {
   try {
-    const item = await Product.findById(req.params.id);
+    const item = await findProduct(req.params.id);
     if (!item) return res.status(404).json({ success: false, message: 'Not found' });
 
     const uid = String(req.user._id || req.user.id);
@@ -75,10 +149,14 @@ router.delete('/:id', protect, authorizeRoles('manager', 'store_manager', 'admin
 router.patch('/:id/approval', protect, authorizeRoles('admin'), async (req, res) => {
   try {
     const { approvalStatus } = req.body;
-    if (!['pending', 'approved', 'rejected'].includes(approvalStatus)) {
+    if (!APPROVAL_STATUSES.includes(approvalStatus)) {
       return res.status(400).json({ success: false, message: 'Invalid status' });
     }
-    const product = await Product.findByIdAndUpdate(req.params.id, { approvalStatus }, { returnDocument: 'after' });
+    const product = await Product.findOneAndUpdate(
+      productFilter(req.params.id),
+      { approvalStatus },
+      { returnDocument: 'after', runValidators: true }
+    );
     if (!product) return res.status(404).json({ success: false, message: 'Not found' });
     res.json({ success: true, product });
   } catch (err) {

@@ -94,6 +94,13 @@ export const loginUser = async (req, res) => {
       });
     }
 
+    if (user.isBanned) {
+      return res.status(403).json({
+        success: false,
+        message: 'Account is banned',
+      });
+    }
+
     if (!user.isActive) {
       return res.status(403).json({
         success: false,
@@ -168,6 +175,13 @@ export const googleLogin = async (req, res) => {
       // Legacy role value no longer in the schema enum -> migrate on write
       if (user.role === 'store_manager') user.role = 'manager';
       await user.save();
+    }
+
+    if (user.isBanned) {
+      return res.status(403).json({
+        success: false,
+        message: 'Account is banned',
+      });
     }
 
     if (!user.isActive) {

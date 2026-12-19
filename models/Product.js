@@ -10,7 +10,7 @@ const productSchema = new mongoose.Schema(
     price: { type: Number, required: true, min: 0 },
     discountPrice: { type: Number, default: null, min: 0 },
     stock: { type: Number, required: true, default: 0, min: 0 },
-    image: { type: String, required: true },
+    image: { type: String, default: '' },
     isFeatured: { type: Boolean, default: false },
     seedId: { type: String, index: true },
     managerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },

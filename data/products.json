@@ -10,7 +10,7 @@
     "stock": 50,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1568584711271-6c92927bfb9e?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Fresh winter Phulkopi (cauliflower) harvested for curry, bhaji, and pakora."
   },
   {
@@ -24,7 +24,7 @@
     "stock": 45,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Crisp winter Badhakopi (green cabbage) suited for sabzi, noodles, and salads."
   },
   {
@@ -38,7 +38,7 @@
     "stock": 60,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Fresh winter Deshi Tomato (tomatoes) ideal for daily curries and bharta."
   },
   {
@@ -52,7 +52,7 @@
     "stock": 42,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Tender winter Shim (flat beans) great with fish curry, potato, and bhorta."
   },
   {
@@ -66,7 +66,7 @@
     "stock": 75,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1576045057995-568f588f82fb?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Fresh winter Palong Shak (spinach leaves) bundled daily for healthy meals."
   },
   {
@@ -80,7 +80,7 @@
     "stock": 65,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Tender Lal Shak (red amaranth greens) harvested fresh for quick stir-fry."
   },
   {
@@ -94,7 +94,7 @@
     "stock": 55,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1590165482129-1b8b27698780?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Crunchy winter Mula (white radish) great for salad, bhorta, and fish curry."
   },
   {
@@ -108,7 +108,7 @@
     "stock": 48,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Sweet winter Gajor (carrots) suited for mixed vegetables, soup, and gajorer halua."
   },
   {
@@ -122,7 +122,7 @@
     "stock": 50,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1615484477778-ca3b77940c25?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Fresh winter Begun (brinjal / eggplant) ideal for begun bhaja, bhorta, and curry."
   },
   {
@@ -136,7 +136,7 @@
     "stock": 120,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1518977046651-57ca98583d2c?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Fresh thin-skinned winter Alu (new potatoes) for everyday curries and fries."
   },
   {
@@ -150,7 +150,7 @@
     "stock": 35,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1587735243615-c03f25a3de15?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Sweet winter Motor Shuti (green peas) great for polao, khichuri, and sabzi."
   },
   {
@@ -164,7 +164,7 @@
     "stock": 32,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1628773822503-930a7eaecf80?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Tender winter Lau (bottle gourd) ideal with chingri, shing fish, or lentils."
   },
   {
@@ -178,7 +178,7 @@
     "stock": 70,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1588252303782-cb80119abd6d?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Fresh spicy Kacha Morich (green chilies) packed daily for cooking and bhorta."
   },
   {
@@ -192,7 +192,7 @@
     "stock": 80,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1594282486144-6e8a6b065f30?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Aromatic winter Dhonia Pata (coriander leaves) for finishing curries and salads."
   },
   {
@@ -206,7 +206,7 @@
     "stock": 50,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1580201092675-a0a6a639bb13?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Fresh winter Peyaj Koli (spring onion stalks) suited for stir-fry and eggs."
   },
   {
@@ -220,10 +220,9 @@
     "stock": 38,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/vegetables.svg",
     "description": "Mild winter Shalgom (turnip) great for mixed vegetable curry and soups."
   },
-
   {
     "id": "gb-meat-01",
     "name": "Gorur Mangsho (Fresh Beef Cut)",
@@ -235,7 +234,7 @@
     "stock": 30,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/meats.svg",
     "description": "Freshly cut Gorur Mangsho (beef) prepared hygienically for curry and bhuna."
   },
   {
@@ -249,7 +248,7 @@
     "stock": 20,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1551028150-64b9f398f678?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/meats.svg",
     "description": "Trimmed Gorur Boneless Mangsho (boneless beef cuts) for tehari, kebabs, and stews."
   },
   {
@@ -263,7 +262,7 @@
     "stock": 18,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1603048297172-c92544798d5e?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/meats.svg",
     "description": "Fresh Chagoler / Khashir Mangsho (goat meat) for rezala, kacchi, and curry."
   },
   {
@@ -277,7 +276,7 @@
     "stock": 50,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1587593810167-a84920ea0781?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/meats.svg",
     "description": "Cleaned Murgi Mangsho (chicken cuts) ready for daily family curries and roast."
   },
   {
@@ -291,7 +290,7 @@
     "stock": 24,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/meats.svg",
     "description": "Flavorful Deshi Murgi Mangsho (country chicken) suited for rich traditional curry."
   },
   {
@@ -305,10 +304,9 @@
     "stock": 22,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1518492104633-130d0cc84637?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/meats.svg",
     "description": "Fresh winter Hasher Mangsho (duck meat) ideal for slow-cooked masala bhuna."
   },
-
   {
     "id": "gb-fish-01",
     "name": "Ilish Mach (Hilsa Fish)",
@@ -320,7 +318,7 @@
     "stock": 15,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fish.svg",
     "description": "Chilled sea/estuary Ilish Mach (hilsa fish) prized for shorshe ilish and bhaja."
   },
   {
@@ -334,7 +332,7 @@
     "stock": 18,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fish.svg",
     "description": "Fresh sea Rupchanda Mach (silver pomfret) great for whole fry and coastal curry."
   },
   {
@@ -348,7 +346,7 @@
     "stock": 25,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fish.svg",
     "description": "Fresh Chingri Mach (prawns) kept chilled for malaikari, bhuna, and stir-fry."
   },
   {
@@ -362,7 +360,7 @@
     "stock": 16,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fish.svg",
     "description": "Firm sea Koral Mach (sea bass) suited for steaks, fillets, and spicy curry."
   },
   {
@@ -376,7 +374,7 @@
     "stock": 14,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1580476262798-bddd9c4b7369?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fish.svg",
     "description": "Chilled sea Tuna Mach (tuna) ideal for pan-searing, curry, and healthy bowls."
   },
   {
@@ -390,7 +388,7 @@
     "stock": 35,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1498654896293-37aacf113fd9?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fish.svg",
     "description": "Fresh local Rui Mach (rohu fish) cleaned for everyday Bengali fish curry."
   },
   {
@@ -404,7 +402,7 @@
     "stock": 28,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fish.svg",
     "description": "Fresh pond/river Katla Mach (catla fish) great for kalia, curry, and lentils."
   },
   {
@@ -418,7 +416,7 @@
     "stock": 24,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fish.svg",
     "description": "Fresh local Koi Mach (climbing perch) suited for tel koi, fry, and light curry."
   },
   {
@@ -432,10 +430,9 @@
     "stock": 20,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fish.svg",
     "description": "Fresh local Shing Mach (catfish) popular with winter vegetables and light broth."
   },
-
   {
     "id": "gb-egg-01",
     "name": "Farm-er Dim (Farm Chicken Eggs - 12 pcs)",
@@ -447,7 +444,7 @@
     "stock": 90,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/eggs.svg",
     "description": "Fresh Farm-er Dim (farm chicken eggs) for daily breakfast, curry, and baking."
   },
   {
@@ -461,7 +458,7 @@
     "stock": 40,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1569288052389-dac9b01c9c05?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/eggs.svg",
     "description": "Local Deshi Murgir Dim (country chicken eggs) packed fresh for home meals."
   },
   {
@@ -475,10 +472,9 @@
     "stock": 50,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1506976785307-8732e854ad03?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/eggs.svg",
     "description": "Rich-yolk Hasher Dim (duck eggs) ideal for winter snacks, curry, and baking."
   },
-
   {
     "id": "gb-milk-01",
     "name": "Torol Dudh (Fresh Liquid Milk - 1L)",
@@ -490,7 +486,7 @@
     "stock": 65,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/milk.svg",
     "description": "Chilled Torol Dudh (pasteurized liquid milk) for tea, coffee, and desserts."
   },
   {
@@ -504,7 +500,7 @@
     "stock": 35,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/milk.svg",
     "description": "Smooth dairy Butter (butter block) suited for toast, baking, and cooking."
   },
   {
@@ -518,7 +514,7 @@
     "stock": 28,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1631451095765-2c91616fc9e6?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/milk.svg",
     "description": "Aromatic dairy Ghee (clarified butter) for polao, khichuri, biriyani, and sweets."
   },
   {
@@ -532,10 +528,9 @@
     "stock": 30,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/milk.svg",
     "description": "Rich dairy Fresh Cream (cooking & whipping cream) for gravies and desserts."
   },
-
   {
     "id": "gb-fruit-01",
     "name": "Boroi / Kul (Deshi Jujube Fruit)",
@@ -547,7 +542,7 @@
     "stock": 36,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fruits.svg",
     "description": "Sweet and tangy winter Boroi / Kul (jujube fruit) freshly harvested locally."
   },
   {
@@ -561,7 +556,7 @@
     "stock": 42,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fruits.svg",
     "description": "Juicy seasonal Am (mango) selected for natural sweetness and rich flavor."
   },
   {
@@ -575,7 +570,7 @@
     "stock": 55,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1536511132770-e5058c7e8c46?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fruits.svg",
     "description": "Crisp local Peyara (guava) rich in vitamin C for everyday snacking."
   },
   {
@@ -589,7 +584,7 @@
     "stock": 60,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1528825871115-3581a5387919?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fruits.svg",
     "description": "Ripe local Kola (bananas) ideal for breakfast, smoothies, and energy snacks."
   },
   {
@@ -603,7 +598,7 @@
     "stock": 40,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fruits.svg",
     "description": "Juicy winter Komola / Malta (oranges & citrus) packed with vitamin C."
   },
   {
@@ -617,7 +612,7 @@
     "stock": 28,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1577234286642-fc512a5f8f11?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fruits.svg",
     "description": "Refreshing seasonal Jambura (pomelo) great for winter fruit bowls with spices."
   },
   {
@@ -631,7 +626,7 @@
     "stock": 30,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1550258987-190a2d41a8b3?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fruits.svg",
     "description": "Sweet local Anarosh (pineapple) harvested for fresh slices and juice."
   },
   {
@@ -645,7 +640,7 @@
     "stock": 22,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=800&q=80",
+    "image": "/products/fruits.svg",
     "description": "Fresh winter Strawberry (strawberries) grown locally for desserts and snacks."
   }
 ]

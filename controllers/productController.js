@@ -5,7 +5,7 @@ import Product from '../models/Product.js';
 
 const dataPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '../data/products.json');
 
-const loadSeedProducts = () => {
+export const loadSeedProducts = () => {
   try {
     return JSON.parse(fs.readFileSync(dataPath, 'utf8'));
   } catch {
@@ -56,7 +56,11 @@ export const getProducts = async (req, res) => {
       dbProducts = []; // DB unavailable: serve seed data only
     }
 
-    let items = [...loadSeedProducts(), ...dbProducts].map(normalize);
+    // Pre-seeded items are part of the active catalog; never put them in an approval queue.
+    const seedItems = loadSeedProducts().map((p) => ({ ...p, approvalStatus: 'approved' }));
+    const seedIds = new Set(seedItems.map((p) => p.id));
+    dbProducts = dbProducts.filter((p) => !seedIds.has(p.seedId)); // avoid seeded duplicates
+    let items = [...seedItems, ...dbProducts].map(normalize);
 
     if (includeAll !== 'true') {
       items = items.filter((p) => p.approvalStatus === 'approved');

@@ -16,7 +16,21 @@ export const protect = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(decoded.id).select('-password');
 
-    if (!user || !user.isActive) {
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Unauthorized: user not found or inactive',
+      });
+    }
+
+    if (user.isBanned) {
+      return res.status(403).json({
+        success: false,
+        message: 'Account is banned',
+      });
+    }
+
+    if (!user.isActive) {
       return res.status(401).json({
         success: false,
         message: 'Unauthorized: user not found or inactive',
