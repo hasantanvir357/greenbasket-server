@@ -30,7 +30,12 @@ async function run() {
       seedId: item.id,
     };
 
-    await Product.updateOne({ seedId: item.id }, { $setOnInsert: doc }, { upsert: true });
+    const { image, ...insertDoc } = doc;
+    await Product.updateOne(
+      { seedId: item.id },
+      { $setOnInsert: insertDoc, $set: { image } },
+      { upsert: true }
+    );
   }
 
   console.log(`Seeded/verified ${rawItems.length} products in MongoDB.`);
