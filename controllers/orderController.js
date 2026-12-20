@@ -203,11 +203,15 @@ export const getManagerOrders = async (req, res) => {
   }
 };
 
-// GET /api/orders - admin active queue (delivered orders go to history/reports)
+// GET /api/orders - admin all branches, managers only their branch
 export const getAllOrders = async (req, res) => {
   try {
-    const filter = req.query.scope === 'all' ? {} : { status: { $ne: 'delivered' } };
-    const orders = await Order.find(filter).sort({ createdAt: -1 });
+    const branchFilter =
+      req.user.role === 'admin' ? {} : { branch: req.user.branch || 'Lalbagh' };
+    const statusFilter = req.query.scope === 'all' ? {} : { status: { $ne: 'delivered' } };
+    const orders = await Order.find({ ...branchFilter, ...statusFilter }).sort({
+      createdAt: -1,
+    });
     return res.json({ success: true, orders });
   } catch (error) {
     return res.status(500).json({
@@ -268,14 +272,8 @@ export const updateOrderStatus = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
 
-    if (req.user.role !== 'admin') {
-      const branch = req.user.branch || 'Lalbagh';
-      const allowed = order.branch
-        ? order.branch === branch
-        : (order.items || []).some((i) => i.branch === branch);
-      if (!allowed) {
-        return res.status(403).json({ success: false, message: 'Not allowed for this branch' });
-      }
+    if (req.user.role !== 'admin' && order.branch !== (req.user.branch || 'Lalbagh')) {
+      return res.status(403).json({ success: false, message: 'Not allowed for this branch' });
     }
 
     const previousStatus = order.status;

@@ -16,8 +16,8 @@ const router = express.Router();
 // Manager/Admin: lightweight dashboard counts (registered before '/:id' routes)
 router.get('/stats', protect, authorizeRoles('admin', 'manager', 'store_manager'), getOrderStats);
 
-// Admin: every order
-router.get('/', protect, authorizeRoles('admin'), getAllOrders);
+// Admin: all branches; Manager: only their branch
+router.get('/', protect, authorizeRoles('admin', 'manager', 'store_manager'), getAllOrders);
 
 // Customer: own order history ('my-orders' kept as an alias for older clients)
 router.get('/my', protect, getMyOrders);
