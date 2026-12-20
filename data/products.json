@@ -10,7 +10,7 @@
     "stock": 50,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-01.jpg",
+    "image": "https://loremflickr.com/640/640/cauliflower,vegetable?lock=1001",
     "description": "Fresh winter Phulkopi (cauliflower) harvested for curry, bhaji, and pakora."
   },
   {
@@ -24,7 +24,7 @@
     "stock": 45,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-02.jpg",
+    "image": "https://loremflickr.com/640/640/green,cabbage,vegetable?lock=1002",
     "description": "Crisp winter Badhakopi (green cabbage) suited for sabzi, noodles, and salads."
   },
   {
@@ -38,7 +38,7 @@
     "stock": 60,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-03.jpg",
+    "image": "https://loremflickr.com/640/640/tomato,vegetable?lock=1003",
     "description": "Fresh winter Deshi Tomato (tomatoes) ideal for daily curries and bharta."
   },
   {
@@ -52,7 +52,7 @@
     "stock": 42,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-04.jpg",
+    "image": "https://loremflickr.com/640/640/green,beans,vegetable?lock=1004",
     "description": "Tender winter Shim (flat beans) great with fish curry, potato, and bhorta."
   },
   {
@@ -66,7 +66,7 @@
     "stock": 75,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-05.jpg",
+    "image": "https://loremflickr.com/640/640/spinach,leafy,vegetable?lock=1005",
     "description": "Fresh winter Palong Shak (spinach leaves) bundled daily for healthy meals."
   },
   {
@@ -80,7 +80,7 @@
     "stock": 65,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-06.jpg",
+    "image": "https://loremflickr.com/640/640/amaranth,leafy,greens?lock=1006",
     "description": "Tender Lal Shak (red amaranth greens) harvested fresh for quick stir-fry."
   },
   {
@@ -94,7 +94,7 @@
     "stock": 55,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-07.jpg",
+    "image": "https://loremflickr.com/640/640/white,radish,vegetable?lock=1007",
     "description": "Crunchy winter Mula (white radish) great for salad, bhorta, and fish curry."
   },
   {
@@ -108,7 +108,7 @@
     "stock": 48,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-08.jpg",
+    "image": "https://loremflickr.com/640/640/carrot,vegetable?lock=1008",
     "description": "Sweet winter Gajor (carrots) suited for mixed vegetables, soup, and gajorer halua."
   },
   {
@@ -122,7 +122,7 @@
     "stock": 50,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-09.jpg",
+    "image": "https://loremflickr.com/640/640/eggplant,brinjal,vegetable?lock=1009",
     "description": "Fresh winter Begun (brinjal / eggplant) ideal for begun bhaja, bhorta, and curry."
   },
   {
@@ -136,7 +136,7 @@
     "stock": 120,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-10.jpg",
+    "image": "https://loremflickr.com/640/640/potato,vegetable?lock=1010",
     "description": "Fresh thin-skinned winter Alu (new potatoes) for everyday curries and fries."
   },
   {
@@ -150,7 +150,7 @@
     "stock": 35,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-11.jpg",
+    "image": "https://loremflickr.com/640/640/green,peas?lock=1011",
     "description": "Sweet winter Motor Shuti (green peas) great for polao, khichuri, and sabzi."
   },
   {
@@ -164,7 +164,7 @@
     "stock": 32,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-12.jpg",
+    "image": "https://loremflickr.com/640/640/bottle,gourd,vegetable?lock=1012",
     "description": "Tender winter Lau (bottle gourd) ideal with chingri, shing fish, or lentils."
   },
   {
@@ -178,7 +178,7 @@
     "stock": 70,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-13.jpg",
+    "image": "https://loremflickr.com/640/640/green,chili,pepper?lock=1013",
     "description": "Fresh spicy Kacha Morich (green chilies) packed daily for cooking and bhorta."
   },
   {
@@ -192,7 +192,7 @@
     "stock": 80,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-14.jpg",
+    "image": "https://loremflickr.com/640/640/fresh,coriander,cilantro?lock=1014",
     "description": "Aromatic winter Dhonia Pata (coriander leaves) for finishing curries and salads."
   },
   {
@@ -206,7 +206,7 @@
     "stock": 50,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-15.jpg",
+    "image": "https://loremflickr.com/640/640/spring,onion?lock=1015",
     "description": "Fresh winter Peyaj Koli (spring onion stalks) suited for stir-fry and eggs."
   },
   {
@@ -220,13 +220,13 @@
     "stock": 38,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-veg-16.jpg",
+    "image": "https://loremflickr.com/640/640/turnip,vegetable?lock=1016",
     "description": "Mild winter Shalgom (turnip) great for mixed vegetable curry and soups."
   },
   {
     "id": "gb-meat-01",
     "name": "Gorur Mangsho (Fresh Beef Cut)",
-    "category": "Meats",
+    "category": "Fish & Meat",
     "storeName": "Old Dhaka Meat Co.",
     "unit": "kg",
     "price": 760,
@@ -234,13 +234,13 @@
     "stock": 30,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-meat-01.jpg",
+    "image": "https://loremflickr.com/640/640/raw,beef,meat?lock=1017",
     "description": "Freshly cut Gorur Mangsho (beef) prepared hygienically for curry and bhuna."
   },
   {
     "id": "gb-meat-02",
     "name": "Gorur Boneless Mangsho (Beef Cubes)",
-    "category": "Meats",
+    "category": "Fish & Meat",
     "storeName": "Old Dhaka Meat Co.",
     "unit": "kg",
     "price": 860,
@@ -248,13 +248,13 @@
     "stock": 20,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-meat-02.jpg",
+    "image": "https://loremflickr.com/640/640/beef,cubes,raw,meat?lock=1018",
     "description": "Trimmed Gorur Boneless Mangsho (boneless beef cuts) for tehari, kebabs, and stews."
   },
   {
     "id": "gb-meat-03",
     "name": "Chagoler / Khashir Mangsho (Goat Meat)",
-    "category": "Meats",
+    "category": "Fish & Meat",
     "storeName": "Old Dhaka Meat Co.",
     "unit": "kg",
     "price": 1150,
@@ -262,13 +262,13 @@
     "stock": 18,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-meat-03.jpg",
+    "image": "https://loremflickr.com/640/640/raw,goat,meat?lock=1019",
     "description": "Fresh Chagoler / Khashir Mangsho (goat meat) for rezala, kacchi, and curry."
   },
   {
     "id": "gb-meat-04",
     "name": "Murgi Mangsho (Broiler Chicken Cut)",
-    "category": "Meats",
+    "category": "Fish & Meat",
     "storeName": "Lalbagh Fresh Hub",
     "unit": "kg",
     "price": 240,
@@ -276,13 +276,13 @@
     "stock": 50,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-meat-04.jpg",
+    "image": "https://loremflickr.com/640/640/raw,chicken,meat?lock=1020",
     "description": "Cleaned Murgi Mangsho (chicken cuts) ready for daily family curries and roast."
   },
   {
     "id": "gb-meat-05",
     "name": "Deshi Murgi Mangsho (Country Chicken)",
-    "category": "Meats",
+    "category": "Fish & Meat",
     "storeName": "Lalbagh Fresh Hub",
     "unit": "kg",
     "price": 540,
@@ -290,13 +290,13 @@
     "stock": 24,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-meat-05.jpg",
+    "image": "https://loremflickr.com/640/640/country,chicken,raw?lock=1021",
     "description": "Flavorful Deshi Murgi Mangsho (country chicken) suited for rich traditional curry."
   },
   {
     "id": "gb-meat-06",
     "name": "Hasher Mangsho (Winter Duck Meat)",
-    "category": "Meats",
+    "category": "Fish & Meat",
     "storeName": "Old Dhaka Meat Co.",
     "unit": "kg",
     "price": 560,
@@ -304,13 +304,13 @@
     "stock": 22,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-meat-06.jpg",
+    "image": "https://loremflickr.com/640/640/duck,meat,raw?lock=1022",
     "description": "Fresh winter Hasher Mangsho (duck meat) ideal for slow-cooked masala bhuna."
   },
   {
     "id": "gb-fish-01",
     "name": "Ilish Mach (Hilsa Fish)",
-    "category": "Fish",
+    "category": "Fish & Meat",
     "storeName": "Cox's & Sadarghat Seafood",
     "unit": "kg",
     "price": 1450,
@@ -318,13 +318,13 @@
     "stock": 15,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-fish-01.jpg",
+    "image": "https://loremflickr.com/640/640/hilsa,ilish,fish?lock=1023",
     "description": "Chilled sea/estuary Ilish Mach (hilsa fish) prized for shorshe ilish and bhaja."
   },
   {
     "id": "gb-fish-02",
     "name": "Rupchanda Mach (Silver Pomfret)",
-    "category": "Fish",
+    "category": "Fish & Meat",
     "storeName": "Cox's & Sadarghat Seafood",
     "unit": "kg",
     "price": 950,
@@ -332,13 +332,13 @@
     "stock": 18,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-fish-02.jpg",
+    "image": "https://loremflickr.com/640/640/pomfret,fish?lock=1024",
     "description": "Fresh sea Rupchanda Mach (silver pomfret) great for whole fry and coastal curry."
   },
   {
     "id": "gb-fish-03",
     "name": "Chingri Mach (Fresh Sea Prawns)",
-    "category": "Fish",
+    "category": "Fish & Meat",
     "storeName": "Cox's & Sadarghat Seafood",
     "unit": "500g",
     "price": 540,
@@ -346,13 +346,13 @@
     "stock": 25,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-fish-03.jpg",
+    "image": "https://loremflickr.com/640/640/raw,shrimp,prawn?lock=1025",
     "description": "Fresh Chingri Mach (prawns) kept chilled for malaikari, bhuna, and stir-fry."
   },
   {
     "id": "gb-fish-04",
     "name": "Koral Mach (Asian Sea Bass / Bhetki)",
-    "category": "Fish",
+    "category": "Fish & Meat",
     "storeName": "Cox's & Sadarghat Seafood",
     "unit": "kg",
     "price": 780,
@@ -360,13 +360,13 @@
     "stock": 16,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-fish-04.jpg",
+    "image": "https://loremflickr.com/640/640/sea,bass,fish?lock=1026",
     "description": "Firm sea Koral Mach (sea bass) suited for steaks, fillets, and spicy curry."
   },
   {
     "id": "gb-fish-05",
     "name": "Tuna Mach (Fresh Sea Tuna)",
-    "category": "Fish",
+    "category": "Fish & Meat",
     "storeName": "Cox's & Sadarghat Seafood",
     "unit": "kg",
     "price": 620,
@@ -374,13 +374,13 @@
     "stock": 14,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-fish-05.jpg",
+    "image": "https://loremflickr.com/640/640/tuna,fish?lock=1027",
     "description": "Chilled sea Tuna Mach (tuna) ideal for pan-searing, curry, and healthy bowls."
   },
   {
     "id": "gb-fish-06",
     "name": "Rui Mach (Deshi River Rohu)",
-    "category": "Fish",
+    "category": "Fish & Meat",
     "storeName": "Sadarghat Fish Market",
     "unit": "kg",
     "price": 390,
@@ -388,13 +388,13 @@
     "stock": 35,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-fish-06.jpg",
+    "image": "https://loremflickr.com/640/640/rohu,fish?lock=1028",
     "description": "Fresh local Rui Mach (rohu fish) cleaned for everyday Bengali fish curry."
   },
   {
     "id": "gb-fish-07",
     "name": "Katla Mach (Deshi River Catla)",
-    "category": "Fish",
+    "category": "Fish & Meat",
     "storeName": "Sadarghat Fish Market",
     "unit": "kg",
     "price": 410,
@@ -402,13 +402,13 @@
     "stock": 28,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-fish-07.jpg",
+    "image": "https://loremflickr.com/640/640/catla,fish?lock=1029",
     "description": "Fresh pond/river Katla Mach (catla fish) great for kalia, curry, and lentils."
   },
   {
     "id": "gb-fish-08",
     "name": "Koi Mach (Deshi Climbing Perch)",
-    "category": "Fish",
+    "category": "Fish & Meat",
     "storeName": "Sadarghat Fish Market",
     "unit": "kg",
     "price": 480,
@@ -416,13 +416,13 @@
     "stock": 24,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-fish-08.jpg",
+    "image": "https://loremflickr.com/640/640/climbing,perch,fish?lock=1030",
     "description": "Fresh local Koi Mach (climbing perch) suited for tel koi, fry, and light curry."
   },
   {
     "id": "gb-fish-09",
     "name": "Shing Mach (Deshi Stinging Catfish)",
-    "category": "Fish",
+    "category": "Fish & Meat",
     "storeName": "Sadarghat Fish Market",
     "unit": "kg",
     "price": 520,
@@ -430,7 +430,7 @@
     "stock": 20,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-fish-09.jpg",
+    "image": "https://loremflickr.com/640/640/catfish,fish?lock=1031",
     "description": "Fresh local Shing Mach (catfish) popular with winter vegetables and light broth."
   },
   {
@@ -444,7 +444,7 @@
     "stock": 90,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-egg-01.jpg",
+    "image": "https://loremflickr.com/640/640/chicken,eggs,eggcarton?lock=1032",
     "description": "Fresh Farm-er Dim (farm chicken eggs) for daily breakfast, curry, and baking."
   },
   {
@@ -458,7 +458,7 @@
     "stock": 40,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-egg-02.jpg",
+    "image": "https://loremflickr.com/640/640/brown,country,chicken,eggs?lock=1033",
     "description": "Local Deshi Murgir Dim (country chicken eggs) packed fresh for home meals."
   },
   {
@@ -472,13 +472,13 @@
     "stock": 50,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-egg-03.jpg",
+    "image": "https://loremflickr.com/640/640/duck,eggs?lock=1034",
     "description": "Rich-yolk Hasher Dim (duck eggs) ideal for winter snacks, curry, and baking."
   },
   {
     "id": "gb-milk-01",
     "name": "Torol Dudh (Fresh Liquid Milk - 1L)",
-    "category": "Milk",
+    "category": "Dairy Products",
     "storeName": "Daily Dairy Point",
     "unit": "L",
     "price": 95,
@@ -486,13 +486,13 @@
     "stock": 65,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-milk-01.jpg",
+    "image": "https://loremflickr.com/640/640/fresh,milk,bottle?lock=1035",
     "description": "Chilled Torol Dudh (pasteurized liquid milk) for tea, coffee, and desserts."
   },
   {
     "id": "gb-milk-02",
     "name": "Butter (Creamy Dairy Butter - 200g)",
-    "category": "Milk",
+    "category": "Dairy Products",
     "storeName": "Daily Dairy Point",
     "unit": "pack",
     "price": 240,
@@ -500,13 +500,13 @@
     "stock": 35,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-milk-02.jpg",
+    "image": "https://loremflickr.com/640/640/butter,dairy?lock=1036",
     "description": "Smooth dairy Butter (butter block) suited for toast, baking, and cooking."
   },
   {
     "id": "gb-milk-03",
     "name": "Ghee (Pure Clarified Butter - 250g)",
-    "category": "Milk",
+    "category": "Dairy Products",
     "storeName": "Daily Dairy Point",
     "unit": "jar",
     "price": 360,
@@ -514,13 +514,13 @@
     "stock": 28,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-milk-03.jpg",
+    "image": "https://loremflickr.com/640/640/ghee,clarified,butter?lock=1037",
     "description": "Aromatic dairy Ghee (clarified butter) for polao, khichuri, biriyani, and sweets."
   },
   {
     "id": "gb-milk-04",
     "name": "Fresh Cream (Dairy Cooking Cream - 250ml)",
-    "category": "Milk",
+    "category": "Dairy Products",
     "storeName": "Daily Dairy Point",
     "unit": "pack",
     "price": 195,
@@ -528,7 +528,7 @@
     "stock": 30,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-milk-04.jpg",
+    "image": "https://loremflickr.com/640/640/cream,dairy?lock=1038",
     "description": "Rich dairy Fresh Cream (cooking & whipping cream) for gravies and desserts."
   },
   {
@@ -542,7 +542,7 @@
     "stock": 36,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-fruit-01.jpg",
+    "image": "https://loremflickr.com/640/640/jujube,boroi,fruit?lock=1039",
     "description": "Sweet and tangy winter Boroi / Kul (jujube fruit) freshly harvested locally."
   },
   {
@@ -556,7 +556,7 @@
     "stock": 42,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-fruit-02.jpg",
+    "image": "https://loremflickr.com/640/640/mango,fruit?lock=1040",
     "description": "Juicy seasonal Am (mango) selected for natural sweetness and rich flavor."
   },
   {
@@ -570,7 +570,7 @@
     "stock": 55,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-fruit-03.jpg",
+    "image": "https://loremflickr.com/640/640/guava,fruit?lock=1041",
     "description": "Crisp local Peyara (guava) rich in vitamin C for everyday snacking."
   },
   {
@@ -584,7 +584,7 @@
     "stock": 60,
     "isFeatured": true,
     "approvalStatus": "approved",
-    "image": "/products/gb-fruit-04.jpg",
+    "image": "https://loremflickr.com/640/640/banana,fruit?lock=1042",
     "description": "Ripe local Kola (bananas) ideal for breakfast, smoothies, and energy snacks."
   },
   {
@@ -598,7 +598,7 @@
     "stock": 40,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-fruit-05.jpg",
+    "image": "https://loremflickr.com/640/640/orange,malta,citrus,fruit?lock=1043",
     "description": "Juicy winter Komola / Malta (oranges & citrus) packed with vitamin C."
   },
   {
@@ -612,7 +612,7 @@
     "stock": 28,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-fruit-06.jpg",
+    "image": "https://loremflickr.com/640/640/pomelo,jambura,fruit?lock=1044",
     "description": "Refreshing seasonal Jambura (pomelo) great for winter fruit bowls with spices."
   },
   {
@@ -626,7 +626,7 @@
     "stock": 30,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-fruit-07.jpg",
+    "image": "https://loremflickr.com/640/640/pineapple,fruit?lock=1045",
     "description": "Sweet local Anarosh (pineapple) harvested for fresh slices and juice."
   },
   {
@@ -640,7 +640,175 @@
     "stock": 22,
     "isFeatured": false,
     "approvalStatus": "approved",
-    "image": "/products/gb-fruit-08.jpg",
+    "image": "https://loremflickr.com/640/640/strawberry,fruit?lock=1046",
     "description": "Fresh winter Strawberry (strawberries) grown locally for desserts and snacks."
+  },
+  {
+    "id": "gb-veg-17",
+    "name": "Shosha (Fresh Cucumber)",
+    "category": "Vegetables",
+    "storeName": "Farm Gate Greens",
+    "unit": "kg",
+    "price": 55,
+    "discountPrice": 48,
+    "stock": 45,
+    "isFeatured": false,
+    "approvalStatus": "approved",
+    "image": "https://loremflickr.com/640/640/cucumber,vegetable?lock=2001",
+    "description": "Fresh crisp cucumbers for salad, raita, and everyday meals."
+  },
+  {
+    "id": "gb-veg-18",
+    "name": "Peyaj (Local Red Onion)",
+    "category": "Vegetables",
+    "storeName": "Lalbagh Fresh Hub",
+    "unit": "kg",
+    "price": 85,
+    "discountPrice": 78,
+    "stock": 90,
+    "isFeatured": true,
+    "approvalStatus": "approved",
+    "image": "https://loremflickr.com/640/640/red,onion,vegetable?lock=2002",
+    "description": "Locally sourced onions for daily cooking and seasoning."
+  },
+  {
+    "id": "gb-veg-19",
+    "name": "Broccoli (Fresh Green Broccoli)",
+    "category": "Vegetables",
+    "storeName": "Farm Gate Greens",
+    "unit": "piece",
+    "price": 95,
+    "discountPrice": 85,
+    "stock": 25,
+    "isFeatured": false,
+    "approvalStatus": "approved",
+    "image": "https://loremflickr.com/640/640/broccoli,vegetable?lock=2003",
+    "description": "Fresh green broccoli florets for steaming, stir-fry, and soup."
+  },
+  {
+    "id": "gb-veg-20",
+    "name": "Misti Kumra (Sweet Pumpkin)",
+    "category": "Vegetables",
+    "storeName": "Lalbagh Fresh Hub",
+    "unit": "kg",
+    "price": 50,
+    "discountPrice": 45,
+    "stock": 35,
+    "isFeatured": false,
+    "approvalStatus": "approved",
+    "image": "https://loremflickr.com/640/640/pumpkin,vegetable?lock=2004",
+    "description": "Sweet seasonal pumpkin for bhaji, curry, and dal."
+  },
+  {
+    "id": "gb-fruit-09",
+    "name": "Pepe (Ripe Papaya)",
+    "category": "Seasonal Fruits",
+    "storeName": "Deshi Fol Bazar",
+    "unit": "kg",
+    "price": 80,
+    "discountPrice": 70,
+    "stock": 30,
+    "isFeatured": false,
+    "approvalStatus": "approved",
+    "image": "https://loremflickr.com/640/640/papaya,fruit?lock=2005",
+    "description": "Naturally ripened papaya for fresh slices and fruit bowls."
+  },
+  {
+    "id": "gb-fruit-10",
+    "name": "Tormuj (Watermelon)",
+    "category": "Seasonal Fruits",
+    "storeName": "Deshi Fol Bazar",
+    "unit": "kg",
+    "price": 65,
+    "discountPrice": 58,
+    "stock": 28,
+    "isFeatured": false,
+    "approvalStatus": "approved",
+    "image": "https://loremflickr.com/640/640/watermelon,fruit?lock=2006",
+    "description": "Juicy watermelon, a refreshing seasonal fruit."
+  },
+  {
+    "id": "gb-fruit-11",
+    "name": "Apel (Red Apple)",
+    "category": "Seasonal Fruits",
+    "storeName": "Deshi Fol Bazar",
+    "unit": "kg",
+    "price": 280,
+    "discountPrice": 255,
+    "stock": 32,
+    "isFeatured": true,
+    "approvalStatus": "approved",
+    "image": "https://loremflickr.com/640/640/red,apple,fruit?lock=2007",
+    "description": "Crisp red apples selected for snacking and fruit salads."
+  },
+  {
+    "id": "gb-dairy-01",
+    "name": "Tok Doi (Plain Yogurt)",
+    "category": "Dairy Products",
+    "storeName": "Daily Dairy Point",
+    "unit": "500g",
+    "price": 110,
+    "discountPrice": 100,
+    "stock": 30,
+    "isFeatured": true,
+    "approvalStatus": "approved",
+    "image": "https://loremflickr.com/640/640/plain,yogurt,dairy?lock=2008",
+    "description": "Thick plain yogurt made from fresh dairy milk."
+  },
+  {
+    "id": "gb-dairy-02",
+    "name": "Cheese (Cheddar Slices)",
+    "category": "Dairy Products",
+    "storeName": "Daily Dairy Point",
+    "unit": "200g",
+    "price": 260,
+    "discountPrice": 240,
+    "stock": 20,
+    "isFeatured": false,
+    "approvalStatus": "approved",
+    "image": "https://loremflickr.com/640/640/cheddar,cheese,slices?lock=2009",
+    "description": "Cheddar cheese slices for sandwiches, burgers, and snacks."
+  },
+  {
+    "id": "gb-dairy-03",
+    "name": "Paneer (Fresh Cottage Cheese)",
+    "category": "Dairy Products",
+    "storeName": "Daily Dairy Point",
+    "unit": "250g",
+    "price": 180,
+    "discountPrice": 165,
+    "stock": 18,
+    "isFeatured": false,
+    "approvalStatus": "approved",
+    "image": "https://loremflickr.com/640/640/paneer,cottage,cheese?lock=2010",
+    "description": "Fresh paneer for curry, grilling, and vegetarian dishes."
+  },
+  {
+    "id": "gb-fish-10",
+    "name": "Tilapia Mach (Fresh Tilapia)",
+    "category": "Fish & Meat",
+    "storeName": "Sadarghat Fish Market",
+    "unit": "kg",
+    "price": 280,
+    "discountPrice": 255,
+    "stock": 30,
+    "isFeatured": false,
+    "approvalStatus": "approved",
+    "image": "https://loremflickr.com/640/640/tilapia,fish?lock=2011",
+    "description": "Fresh local tilapia cleaned for frying and Bengali fish curry."
+  },
+  {
+    "id": "gb-meat-07",
+    "name": "Murgir Breast (Boneless Chicken Breast)",
+    "category": "Fish & Meat",
+    "storeName": "Old Dhaka Meat Co.",
+    "unit": "500g",
+    "price": 220,
+    "discountPrice": 205,
+    "stock": 25,
+    "isFeatured": false,
+    "approvalStatus": "approved",
+    "image": "https://loremflickr.com/640/640/raw,chicken,breast,meat?lock=2012",
+    "description": "Skinless boneless chicken breast, cleaned and ready to cook."
   }
 ]
