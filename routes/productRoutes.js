@@ -25,15 +25,17 @@ const PRODUCT_FIELDS = [
   'approvalStatus',
 ];
 const MAX_IMAGE_LENGTH = 2_000_000;
-const DATA_URI_REGEX = /^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]+={0,2}$/i;
+const DATA_IMAGE_REGEX = /^data:image\/[a-z0-9.+-]+(?:;[^,]*)?,/i;
+const LOCAL_IMAGE_PATH_REGEX = /^\/products\/\S+$/;
 
 const badRequest = (message) => Object.assign(new Error(message), { status: 400 });
 
-// image is optional: an http(s) URL, empty string, or a safe base64 image data-URI
+// image is optional: an http(s) URL (any host), a /products/... local path,
+// an image data-URI, or an empty string. The value is never rewritten.
 const isValidImage = (value) => {
   if (typeof value !== 'string' || value.length > MAX_IMAGE_LENGTH) return false;
   if (value === '') return true;
-  if (DATA_URI_REGEX.test(value)) return true;
+  if (DATA_IMAGE_REGEX.test(value) || LOCAL_IMAGE_PATH_REGEX.test(value)) return true;
   try {
     const parsed = new URL(value);
     return parsed.protocol === 'http:' || parsed.protocol === 'https:';
@@ -47,8 +49,10 @@ const productInput = (body = {}) => {
   for (const field of PRODUCT_FIELDS) {
     if (body[field] !== undefined) input[field] = body[field];
   }
+  // Category is passed through unchanged; both legacy and current names are accepted:
+  // Vegetables, Fruits, Seasonal Fruits, Fish, Meats, Fish & Meat, Eggs, Milk, Dairy Products, Spices.
   if (input.image !== undefined && !isValidImage(input.image)) {
-    throw badRequest('image must be a valid http(s) URL or image data-URI');
+    throw badRequest('image must be a valid http(s) URL, /products/... path, or image data-URI');
   }
   if (input.approvalStatus !== undefined && !APPROVAL_STATUSES.includes(input.approvalStatus)) {
     throw badRequest('Invalid approvalStatus');
