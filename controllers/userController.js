@@ -144,7 +144,7 @@ export const updateUserRole = async (req, res) => {
 // DELETE /api/users/:id - admin removes a user (never themselves)
 export const deleteUser = async (req, res) => {
   try {
-    if (String(req.user._id) === String(req.params.id)) {
+    if (String(req.user._id || req.user.id) === String(req.params.id)) {
       return res.status(400).json({
         success: false,
         message: 'You cannot delete your own account',
@@ -166,103 +166,4 @@ export const deleteUser = async (req, res) => {
   }
 };
 
-const isSelf = (req) => String(req.user?._id || req.user?.id) === String(req.params.id);
 
-// PATCH /api/users/:id/status - admin bans/unbans or deactivates/activates a user
-export const updateUserStatus = async (req, res) => {
-  try {
-    if (isSelf(req)) {
-      return res.status(400).json({
-        success: false,
-        message: 'You cannot change your own account status',
-      });
-    }
-
-    const { status, isBanned, isActive } = req.body || {};
-    const update = {};
-
-    if (status !== undefined) {
-      const normalized = String(status).toLowerCase();
-      if (normalized === 'banned') update.isBanned = true;
-      else if (normalized === 'active') {
-        update.isBanned = false;
-        update.isActive = true;
-      } else if (normalized === 'inactive' || normalized === 'deactivated') {
-        update.isActive = false;
-      } else {
-        return res.status(400).json({
-          success: false,
-          message: 'Invalid status',
-        });
-      }
-    }
-
-    if (isBanned !== undefined) {
-      if (typeof isBanned !== 'boolean') {
-        return res.status(400).json({ success: false, message: 'isBanned must be a boolean' });
-      }
-      update.isBanned = isBanned;
-    }
-
-    if (isActive !== undefined) {
-      if (typeof isActive !== 'boolean') {
-        return res.status(400).json({ success: false, message: 'isActive must be a boolean' });
-      }
-      update.isActive = isActive;
-    }
-
-    if (!Object.keys(update).length) {
-      return res.status(400).json({
-        success: false,
-        message: 'Provide at least one of: status, isBanned, isActive',
-      });
-    }
-
-    const user = await User.findByIdAndUpdate(req.params.id, update, {
-      returnDocument: 'after',
-      runValidators: true,
-    }).select('-password');
-
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
-    }
-
-    return res.json({ success: true, message: 'User status updated', user });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: 'Failed to update user status',
-      error: error.message,
-    });
-  }
-};
-
-// DELETE /api/users/:id/ban - admin bans a user (self-ban is blocked)
-export const banUser = async (req, res) => {
-  try {
-    if (isSelf(req)) {
-      return res.status(400).json({
-        success: false,
-        message: 'You cannot ban your own account',
-      });
-    }
-
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      { isBanned: true },
-      { returnDocument: 'after', runValidators: true }
-    ).select('-password');
-
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
-    }
-
-    return res.json({ success: true, message: 'User banned', user });
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: 'Failed to ban user',
-      error: error.message,
-    });
-  }
-};

@@ -148,18 +148,23 @@ export const getProductById = async (req, res) => {
   }
 };
 
-// GET /api/products/mine - products owned by the logged-in manager
+// GET /api/products/mine - products owned by the logged-in manager (branch-scoped)
 export const getMyProducts = async (req, res) => {
   try {
-    const products = await Product.find({ managerId: req.user._id }).sort({
-      createdAt: -1,
-    });
+    const uid = req.user._id || req.user.id;
+    const filter =
+      req.user.role === 'admin'
+        ? {}
+        : { branch: req.user.branch || 'Lalbagh', createdBy: uid };
+    const products = await Product.find(filter).sort({ createdAt: -1 });
 
     res.status(200).json({
       success: true,
       products: products.map((p) => ({
         ...normalize(p),
         managerId: p.managerId ? String(p.managerId) : '',
+        createdBy: p.createdBy ? String(p.createdBy) : '',
+        branch: p.branch || '',
         seedId: p.seedId || null,
       })),
     });

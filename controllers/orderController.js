@@ -137,11 +137,13 @@ export const createOrder = async (req, res) => {
         category: product?.category || raw.category || '',
         storeName: product?.storeName || raw.storeName || '',
         managerId: product?.managerId ? String(product.managerId) : raw.managerId ? String(raw.managerId) : '',
+        branch: product?.branch || raw.branch || '',
         image: product?.image || raw.image || '',
       };
     });
 
     const totalAmount = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const orderBranch = items.find((i) => i.branch)?.branch || '';
 
     const order = await Order.create({
       customerId: req.user._id,
@@ -150,6 +152,7 @@ export const createOrder = async (req, res) => {
       items,
       totalAmount,
       deliveryAddress,
+      branch: orderBranch,
       paymentMethod,
       paymentStatus,
       status: 'pending',
@@ -180,7 +183,7 @@ export const getMyOrders = async (req, res) => {
   }
 };
 
-// GET /api/orders/manager - orders containing this manager's items/store
+// GET /api/orders/manager - orders for this manager's branch only
 export const getManagerOrders = async (req, res) => {
   try {
     if (req.user.role === 'admin') {
@@ -188,12 +191,8 @@ export const getManagerOrders = async (req, res) => {
       return res.json({ success: true, orders: all });
     }
 
-    const $or = [{ 'items.managerId': String(req.user._id) }];
-    if (req.user.assignedStore) {
-      $or.push({ 'items.storeName': req.user.assignedStore });
-    }
-
-    const orders = await Order.find({ $or }).sort({ createdAt: -1 });
+    const branch = req.user.branch || 'Lalbagh';
+    const orders = await Order.find({ branch }).sort({ createdAt: -1 });
     return res.json({ success: true, orders });
   } catch (error) {
     return res.status(500).json({
@@ -204,10 +203,11 @@ export const getManagerOrders = async (req, res) => {
   }
 };
 
-// GET /api/orders - admin: every order
+// GET /api/orders - admin active queue (delivered orders go to history/reports)
 export const getAllOrders = async (req, res) => {
   try {
-    const orders = await Order.find().sort({ createdAt: -1 });
+    const filter = req.query.scope === 'all' ? {} : { status: { $ne: 'delivered' } };
+    const orders = await Order.find(filter).sort({ createdAt: -1 });
     return res.json({ success: true, orders });
   } catch (error) {
     return res.status(500).json({
@@ -268,6 +268,16 @@ export const updateOrderStatus = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
 
+    if (req.user.role !== 'admin') {
+      const branch = req.user.branch || 'Lalbagh';
+      const allowed = order.branch
+        ? order.branch === branch
+        : (order.items || []).some((i) => i.branch === branch);
+      if (!allowed) {
+        return res.status(403).json({ success: false, message: 'Not allowed for this branch' });
+      }
+    }
+
     const previousStatus = order.status;
     order.status = status;
     await order.save();
@@ -282,6 +292,37 @@ export const updateOrderStatus = async (req, res) => {
     return res.status(400).json({
       success: false,
       message: 'Failed to update order status',
+      error: error.message,
+    });
+  }
+};
+
+// GET /api/orders/stats - lightweight dashboard counts
+export const getOrderStats = async (req, res) => {
+  try {
+    const filter = req.user.role === 'admin' ? {} : { branch: req.user.branch || 'Lalbagh' };
+
+    const [totalOrders, deliveredOrders, pendingOrders, confirmedOrders] = await Promise.all([
+      Order.countDocuments(filter),
+      Order.countDocuments({ ...filter, status: 'delivered' }),
+      Order.countDocuments({ ...filter, status: 'pending' }),
+      Order.countDocuments({ ...filter, status: 'confirmed' }),
+    ]);
+
+    const activeOrders = pendingOrders + confirmedOrders;
+    return res.json({
+      success: true,
+      stats: {
+        totalOrders,
+        activeOrders,
+        pendingOrders,
+        deliveredOrders,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch order stats',
       error: error.message,
     });
   }

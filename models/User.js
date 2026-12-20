@@ -36,6 +36,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    branch: {
+      type: String,
+      default: 'Lalbagh',
+      trim: true,
+    },
     isActive: {
       type: Boolean,
       default: true,

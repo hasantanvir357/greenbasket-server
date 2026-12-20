@@ -11,6 +11,7 @@ const orderItemSchema = new mongoose.Schema(
     category: { type: String, default: '', trim: true },
     storeName: { type: String, default: '', trim: true },
     managerId: { type: String, default: '', trim: true },
+    branch: { type: String, default: '', trim: true },
     image: { type: String, default: '' },
   },
   { _id: false }
@@ -32,6 +33,7 @@ const orderSchema = new mongoose.Schema(
     },
     totalAmount: { type: Number, required: true, min: 0 },
     deliveryAddress: { type: String, required: true, trim: true },
+    branch: { type: String, default: '', trim: true },
     paymentMethod: {
       type: String,
       enum: ['cod', 'virtual_card', 'stripe'],

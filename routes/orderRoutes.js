@@ -7,10 +7,14 @@ import {
   getAllOrders,
   cancelOrder,
   updateOrderStatus,
+  getOrderStats,
   deleteOrder,
 } from '../controllers/orderController.js';
 
 const router = express.Router();
+
+// Manager/Admin: lightweight dashboard counts (registered before '/:id' routes)
+router.get('/stats', protect, authorizeRoles('admin', 'manager', 'store_manager'), getOrderStats);
 
 // Admin: every order
 router.get('/', protect, authorizeRoles('admin'), getAllOrders);
@@ -34,8 +38,13 @@ router.post('/', protect, createOrder);
 // Owner cancels a pending/confirmed order and stock is restored
 router.patch('/:id/cancel', protect, cancelOrder);
 
-// Admin: fulfilment status updates
-router.patch('/:id/status', protect, authorizeRoles('admin'), updateOrderStatus);
+// Admin/branch manager: fulfilment status updates
+router.patch(
+  '/:id/status',
+  protect,
+  authorizeRoles('admin', 'manager', 'store_manager'),
+  updateOrderStatus
+);
 
 // Admin: delete an order
 router.delete('/:id', protect, authorizeRoles('admin'), deleteOrder);

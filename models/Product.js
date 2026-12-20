@@ -14,6 +14,8 @@ const productSchema = new mongoose.Schema(
     isFeatured: { type: Boolean, default: false },
     seedId: { type: String, index: true },
     managerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    branch: { type: String, default: 'Lalbagh', trim: true },
     approvalStatus: {
       type: String,
       enum: ['pending', 'approved', 'rejected'],

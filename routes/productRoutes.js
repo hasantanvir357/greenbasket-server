@@ -89,9 +89,13 @@ router.post('/', protect, authorizeRoles('manager', 'store_manager', 'admin'), a
   try {
     const input = productInput(req.body);
     const isAdmin = req.user.role === 'admin';
+    const createdBy = req.user._id || req.user.id;
+    const branch = req.user.branch || 'Lalbagh';
     const product = await Product.create({
       ...input,
-      managerId: req.user._id || req.user.id,
+      managerId: createdBy,
+      createdBy,
+      branch,
       storeName: req.body.storeName || req.user.assignedStore || 'GreenBasket Store',
       approvalStatus: isAdmin ? input.approvalStatus || 'approved' : 'pending',
     });
@@ -108,7 +112,8 @@ const updateProduct = async (req, res) => {
     if (!item) return res.status(404).json({ success: false, message: 'Not found' });
 
     const uid = String(req.user._id || req.user.id);
-    if (req.user.role !== 'admin' && String(item.managerId) !== uid) {
+    const sameBranch = !item.branch || item.branch === (req.user.branch || 'Lalbagh');
+    if (req.user.role !== 'admin' && (String(item.managerId) !== uid || !sameBranch)) {
       return res.status(403).json({ success: false, message: 'Not allowed' });
     }
 
@@ -138,7 +143,8 @@ router.delete('/:id', protect, authorizeRoles('manager', 'store_manager', 'admin
     if (!item) return res.status(404).json({ success: false, message: 'Not found' });
 
     const uid = String(req.user._id || req.user.id);
-    if (req.user.role !== 'admin' && String(item.managerId) !== uid) {
+    const sameBranch = !item.branch || item.branch === (req.user.branch || 'Lalbagh');
+    if (req.user.role !== 'admin' && (String(item.managerId) !== uid || !sameBranch)) {
       return res.status(403).json({ success: false, message: 'Not allowed' });
     }
 

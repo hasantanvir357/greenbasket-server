@@ -12,7 +12,7 @@ const generateToken = (userId, role) => {
 
 export const registerUser = async (req, res) => {
   try {
-    const { name, email, photoURL, password, role, assignedStore } = req.body;
+    const { name, email, photoURL, password, branch } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({
@@ -37,11 +37,13 @@ export const registerUser = async (req, res) => {
       });
     }
 
-    // Normal User -> customer, Store Manager -> manager (admin is never self-assigned)
-    let normalizedRole = 'customer';
-    if (role === 'manager' || role === 'store_manager' || role === 'Store Manager') {
-      normalizedRole = 'manager';
+    // Client-supplied role is ignored; public registration always creates a customer.
+    const normalizedRole = 'customer';
+    const trimmedBranch = typeof branch === 'string' ? branch.trim() : '';
+    if (trimmedBranch.length > 100) {
+      return res.status(400).json({ success: false, message: 'Invalid branch' });
     }
+    const normalizedBranch = trimmedBranch || 'Lalbagh';
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -51,7 +53,8 @@ export const registerUser = async (req, res) => {
       photoURL: photoURL?.trim() || '',
       password: hashedPassword,
       role: normalizedRole,
-      assignedStore: normalizedRole === 'manager' ? assignedStore?.trim() || '' : '',
+      branch: normalizedBranch,
+      assignedStore: '',
     });
 
     res.status(201).json({
@@ -63,6 +66,7 @@ export const registerUser = async (req, res) => {
         email: user.email,
         photoURL: user.photoURL,
         role: user.role,
+        branch: user.branch,
         assignedStore: user.assignedStore,
       },
     });
@@ -128,6 +132,7 @@ export const loginUser = async (req, res) => {
         email: user.email,
         photoURL: user.photoURL,
         role: user.role,
+        branch: user.branch || 'Lalbagh',
         assignedStore: user.assignedStore,
       },
     });
@@ -203,6 +208,7 @@ export const googleLogin = async (req, res) => {
         email: user.email,
         photoURL: user.photoURL,
         role: user.role,
+        branch: user.branch || 'Lalbagh',
         assignedStore: user.assignedStore,
       },
     });
