@@ -4,6 +4,25 @@ import Product from '../models/Product.js';
 
 const ORDER_STATUSES = ['pending', 'confirmed', 'delivered', 'cancelled'];
 const PAYMENT_METHODS = ['cod', 'virtual_card', 'stripe'];
+const MAX_CANCEL_REASON = 500;
+
+// Optional free-text reason for cancellation; invalid values are rejected by callers.
+const parseCancelReason = (value) => {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== 'string' || value.length > MAX_CANCEL_REASON) return null;
+  const trimmed = value.trim();
+  return trimmed || undefined;
+};
+
+// Atomic stock reservation: never deduct more than available, so stock stays >= 0.
+const reserveStock = async (product, quantity) => {
+  if (!product || !mongoose.isValidObjectId(product._id)) return true; // seed-only
+  const result = await Product.updateOne(
+    { _id: product._id, stock: { $gte: quantity } },
+    { $inc: { stock: -quantity } }
+  );
+  return result.modifiedCount === 1;
+};
 
 // Resolve a product by ObjectId first, then by seedId (data/products.json items).
 const findProduct = async (id) => {
@@ -105,16 +124,11 @@ export const createOrder = async (req, res) => {
       resolved.push({ product, quantity });
     }
 
-    // 2) Deduct stock atomically; roll back if a later item fails mid-way
+    // 2) Reserve stock atomically ($gte guard keeps stock >= 0); roll back on failure
     if (!isDummy) {
       const deducted = [];
       for (const { product, quantity } of resolved) {
-        if (!product) continue; // seed-only product without DB stock tracking
-        const result = await Product.updateOne(
-          { _id: product._id, stock: { $gte: quantity } },
-          { $inc: { stock: -quantity } }
-        );
-        if (result.modifiedCount !== 1) {
+        if (!(await reserveStock(product, quantity))) {
           for (const done of deducted) {
             await Product.updateOne({ _id: done.product._id }, { $inc: { stock: done.quantity } });
           }
@@ -123,7 +137,7 @@ export const createOrder = async (req, res) => {
             message: `Insufficient stock for "${product.name}"`,
           });
         }
-        deducted.push({ product, quantity });
+        if (product && mongoose.isValidObjectId(product._id)) deducted.push({ product, quantity });
       }
     }
 
@@ -225,6 +239,14 @@ export const getAllOrders = async (req, res) => {
 // PATCH /api/orders/:id/cancel - owner cancels and gets stock back
 export const cancelOrder = async (req, res) => {
   try {
+    const cancelReason = parseCancelReason(req.body?.cancelReason);
+    if (cancelReason === null) {
+      return res.status(400).json({
+        success: false,
+        message: `cancelReason must be a string up to ${MAX_CANCEL_REASON} characters`,
+      });
+    }
+
     const order = await Order.findById(req.params.id);
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order not found' });
@@ -243,6 +265,7 @@ export const cancelOrder = async (req, res) => {
     }
 
     order.status = 'cancelled';
+    if (cancelReason !== undefined) order.set('cancelReason', cancelReason, { strict: false });
     await order.save();
 
     if (!order.isDummy) {
@@ -267,6 +290,14 @@ export const updateOrderStatus = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid order status' });
     }
 
+    const cancelReason = status === 'cancelled' ? parseCancelReason(req.body?.cancelReason) : undefined;
+    if (cancelReason === null) {
+      return res.status(400).json({
+        success: false,
+        message: `cancelReason must be a string up to ${MAX_CANCEL_REASON} characters`,
+      });
+    }
+
     const order = await Order.findById(req.params.id);
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order not found' });
@@ -278,6 +309,7 @@ export const updateOrderStatus = async (req, res) => {
 
     const previousStatus = order.status;
     order.status = status;
+    if (cancelReason !== undefined) order.set('cancelReason', cancelReason, { strict: false });
     await order.save();
 
     // Cancelling through this route must also give the stock back
