@@ -22,6 +22,18 @@ app.use(
     credentials: true,
   })
 );
+app.use(
+  cors({
+    origin: (origin, cb) => {
+      if (!origin) return cb(null, true);
+      if (origin.includes('localhost') || origin.endsWith('.vercel.app')) {
+        return cb(null, true);
+      }
+      return cb(new Error('Not allowed by CORS'));
+    },
+    credentials: true,
+  })
+);
 
 // Stripe webhook needs the raw body for signature verification.
 // Registered before express.json so the payload arrives as a Buffer.
