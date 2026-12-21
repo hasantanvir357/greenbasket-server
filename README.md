@@ -21,4 +21,19 @@ A RESTful Node.js & Express backend powering the **GreenBasket** online grocery 
 - **CORS Protection:** Configured with explicit allowed origins (`localhost:3000`, production domain, and Vercel preview domains) with `credentials: true`.
 - **Order & Cancellation Management:** Endpoints for placing orders, tracking status, and order cancellation with reason selection.
 
+## Environment Variables
+Create a `.env` file in the root directory and configure:
 
+```env
+PORT=5000
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret_key
+GOOGLE_CLIENT_ID=155768328172-5t68s78qk8u7avii7gh7u26nc22t23me.apps.googleusercontent.com
+CLIENT_URL=[https://greenbasket-client-three.vercel.app](https://greenbasket-client-three.vercel.app)
+NODE_ENV=production
+Run Locally
+Bash
+git clone [https://github.com/hasantanvir357/greenbasket-server.git](https://github.com/hasantanvir357/greenbasket-server.git)
+cd greenbasket-server
+npm install
+npm start
