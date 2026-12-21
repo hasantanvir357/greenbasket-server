@@ -1,45 +1,24 @@
-# GreenBasket — Server API
+# GreenBasket — Backend API Server
 
-Backend REST API for GreenBasket, a smart multi-branch grocery marketplace and delivery platform built with Node.js, Express, and MongoDB.
+A RESTful Node.js & Express backend powering the **GreenBasket** online grocery platform. It handles authentication (JWT + Google OAuth 2.0), branch-based inventory, user roles, order management, and MongoDB database operations—deployed serverlessly on Vercel.
 
-## Live & Repository Links
-- Live API URL: https://your-server-url.onrender.com
-- Client Live URL: https://your-client-url.vercel.app
-- Client Repository: https://github.com/hasantanvir357/greenbasket-client
-- Server Repository: https://github.com/hasantanvir357/greenBasket-server
+## Live API
+- **Base URL:** https://greenbasket-server-six.vercel.app
+- **Frontend Client:** https://greenbasket-client-three.vercel.app
+- **GitHub Repository:** https://github.com/hasantanvir357/greenbasket-server
 
-## Purpose
-Provides secure authentication, role-based access control (RBAC), branch-isolated product and order management, payment handling, MongoDB analytics aggregations, and an AI-powered bilingual grocery assistant.
+## Tech Stack
+- **Runtime & Framework:** Node.js, Express.js (ES Modules)
+- **Database:** MongoDB with Mongoose
+- **Authentication & Security:** JSON Web Tokens (JWT), HttpOnly Cookies (`gb_token`), bcryptjs, Google OAuth 2.0 ID token verification, CORS
+- **Environment Management:** dotenv
+- **Deployment:** Vercel (Serverless Functions)
 
 ## Key Features
-- Authentication & RBAC: JWT-based auth supporting Customer, Store Manager, and Admin roles. Registration assigns Customer role with a required branch; only Admins can change roles or remove users.
-- Branch Isolation: Store Managers can only view, create, edit, delete products and manage orders belonging to their assigned branch. Customers can browse products across all branches; Admins have full visibility.
-- Product & Catalog Management: Full CRUD with support for external http(s) image URLs, legacy and updated category names, and atomic stock reservation ($gte: qty) with rollback on order placement so stock never goes negative.
-- Order Lifecycle & Cancel Reasons: Orders transition cleanly across pending, confirmed, delivered, and cancelled statuses. Supports optional cancelReason (max 500 chars) persisted and returned on updates.
-- Payment Integration: Handles Cash on Delivery (COD), Virtual Card, and Stripe/SSLCommerz checkout flows with /success, /fail, and /cancel callbacks.
-- Bilingual AI Grocery Assistant: Built-in catalog fallback with Bangla, English, and typo-tolerant search, history trimming (last 8 messages), English-mode switching, Bangla unit formatting ("টি"), and demo support contact details.
-- Dashboard Analytics: MongoDB aggregation pipelines generating dynamic KPI stats for Admin and Store Manager dashboards.
+- **Auth API:** Email/Password registration & login, unified Google Sign-In/Sign-Up (`POST /api/auth/google`), session check (`GET /api/auth/me`), and secure logout (`POST /api/auth/logout`).
+- **Role-Based Access Control:** Middleware protection supporting Customer, Store Manager, and Admin roles.
+- **Serverless Cold-Start Resilience:** Cached Mongoose connection awaited before `/api/*` route handlers execute.
+- **CORS Protection:** Configured with explicit allowed origins (`localhost:3000`, production domain, and Vercel preview domains) with `credentials: true`.
+- **Order & Cancellation Management:** Endpoints for placing orders, tracking status, and order cancellation with reason selection.
 
-## Environment Variables (.env)
-PORT=5000
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret
-CLIENT_URL=https://your-client-url.vercel.app
-GROQ_API_KEY=your_llm_api_key
-STRIPE_SECRET_KEY=your_stripe_secret_key
 
-## Main NPM Packages
-- express
-- mongoose
-- cors
-- dotenv
-- jsonwebtoken
-- bcryptjs
-- stripe (or sslcommerz-lts)
-- axios / groq-sdk (or @google/generative-ai)
-
-## Local Setup
-1. npm install
-2. Configure .env with your credentials
-3. node seedProducts.js (optional: seeds the catalog)
-4. npm run dev (or npm start)
