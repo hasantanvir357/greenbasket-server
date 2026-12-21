@@ -22,13 +22,19 @@ const allowedOrigins = [
   'https://greenbasket-client-three.vercel.app',
 ].filter(Boolean);
 
+const localOriginPattern = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
+const vercelPreviewPattern = /^https:\/\/(?:[a-z0-9-]+\.)*vercel\.app$/i;
+
+const isAllowedOrigin = (origin) =>
+  allowedOrigins.includes(origin) ||
+  localOriginPattern.test(origin) ||
+  vercelPreviewPattern.test(origin);
+
+// One CORS instance for the whole app (including Google auth).
 app.use(
   cors({
     origin: (origin, cb) => {
-      if (!origin) return cb(null, true);
-      if (allowedOrigins.includes(origin) || origin.includes('localhost') || origin.endsWith('.vercel.app')) {
-        return cb(null, true);
-      }
+      if (!origin || isAllowedOrigin(origin)) return cb(null, true);
       return cb(new Error('Not allowed by CORS'));
     },
     credentials: true,

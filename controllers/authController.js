@@ -10,6 +10,61 @@ const generateToken = (userId, role) => {
   });
 };
 
+class GoogleAuthError extends Error {
+  constructor(message, status = 401) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const normalizeBranchValue = (value, fallback = 'Lalbagh') => {
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+  return trimmed ? trimmed.slice(0, 100) : fallback;
+};
+
+/** Verify a Google ID token with Google's tokeninfo endpoint (no extra deps). */
+const verifyGoogleCredential = async (credential) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  if (!clientId) {
+    throw new GoogleAuthError('Google sign-in is not configured on the server.', 500);
+  }
+
+  let response;
+  try {
+    response = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`,
+    );
+  } catch {
+    throw new GoogleAuthError('Could not verify your Google account. Please try again.', 503);
+  }
+
+  if (!response.ok) {
+    throw new GoogleAuthError('Google could not verify this sign-in. Please try again.');
+  }
+
+  let payload;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new GoogleAuthError('Google verification failed. Please try again.');
+  }
+
+  const audiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (!audiences.includes(clientId)) {
+    throw new GoogleAuthError('This Google account is not authorized for GreenBasket.');
+  }
+  if (!payload.email || !payload.sub) {
+    throw new GoogleAuthError('Google account details are missing. Please try again.');
+  }
+
+  return {
+    email: payload.email,
+    googleId: payload.sub,
+    name: typeof payload.name === 'string' ? payload.name : '',
+    picture: typeof payload.picture === 'string' ? payload.picture : '',
+  };
+};
+
 export const registerUser = async (req, res) => {
   try {
     const { name, email, photoURL, password, branch } = req.body;
@@ -147,39 +202,71 @@ export const loginUser = async (req, res) => {
 
 export const googleLogin = async (req, res) => {
   try {
-    const { email, name, photoURL, googleId } = req.body;
+    const body = req.body || {};
+    const { credential, branch, assignedStore, email, googleId, name, photoURL, picture } = body;
 
-    if (!email || !googleId) {
+    // New clients send the signed credential; older ones send decoded fields.
+    const profile =
+      typeof credential === 'string' && credential.trim()
+        ? await verifyGoogleCredential(credential.trim())
+        : {};
+
+    const normalizedEmail = String(profile.email || email || '').trim().toLowerCase();
+    const normalizedGoogleId = String(profile.googleId || googleId || '').trim();
+
+    if (!normalizedEmail || !normalizedGoogleId) {
       return res.status(400).json({
         success: false,
-        message: 'Email and googleId are required',
+        message: 'Google account details are missing. Please try again.',
       });
     }
 
-    const normalizedEmail = email.toLowerCase().trim();
+    const requestedBranch = normalizeBranchValue(branch || assignedStore);
+    const displayName = String(profile.name || name || normalizedEmail.split('@')[0]).trim();
+    const displayPhoto = String(profile.picture || picture || photoURL || '').trim();
 
     let user = await User.findOne({
-      $or: [{ email: normalizedEmail }, { googleId }],
+      $or: [{ email: normalizedEmail }, { googleId: normalizedGoogleId }],
     });
 
     if (!user) {
-      // Password is schema-required but unused for Google accounts
+      // Password is schema-required but unused for Google accounts.
       const randomPassword = await bcrypt.hash(Math.random().toString(36).slice(2), 10);
       user = await User.create({
-        name: (name || normalizedEmail.split('@')[0]).trim(),
+        name: displayName,
         email: normalizedEmail,
-        photoURL: photoURL?.trim() || '',
+        photoURL: displayPhoto,
         password: randomPassword,
-        googleId,
+        googleId: normalizedGoogleId,
         role: 'customer',
+        branch: requestedBranch,
+        assignedStore: requestedBranch,
       });
-    } else if (!user.googleId) {
-      // Existing account: link Google id, keep existing role
-      user.googleId = googleId;
-      if (!user.photoURL && photoURL) user.photoURL = photoURL.trim();
-      // Legacy role value no longer in the schema enum -> migrate on write
-      if (user.role === 'store_manager') user.role = 'manager';
-      await user.save();
+    } else {
+      // Existing account: log in without re-validating a branch the client omitted.
+      let changed = false;
+      if (!user.googleId) {
+        user.googleId = normalizedGoogleId;
+        changed = true;
+      }
+      if (!user.photoURL && displayPhoto) {
+        user.photoURL = displayPhoto;
+        changed = true;
+      }
+      if (!user.branch) {
+        user.branch = requestedBranch;
+        changed = true;
+      }
+      if (!user.assignedStore && requestedBranch) {
+        user.assignedStore = requestedBranch;
+        changed = true;
+      }
+      // Legacy role value no longer in the schema enum -> migrate on write.
+      if (user.role === 'store_manager') {
+        user.role = 'manager';
+        changed = true;
+      }
+      if (changed) await user.save();
     }
 
     if (user.isBanned) {
@@ -197,8 +284,15 @@ export const googleLogin = async (req, res) => {
     }
 
     const token = generateToken(user._id, user.role);
+    const isProduction = process.env.NODE_ENV === 'production';
+    res.cookie('gb_token', token, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: isProduction ? 'none' : 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: 'Login successful',
       token,
@@ -213,9 +307,15 @@ export const googleLogin = async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({
+    if (error instanceof GoogleAuthError) {
+      return res.status(error.status).json({
+        success: false,
+        message: error.message,
+      });
+    }
+    return res.status(500).json({
       success: false,
-      message: 'Google login failed',
+      message: 'Google sign-in failed. Please try again.',
       error: error.message,
     });
   }
