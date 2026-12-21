@@ -1,7 +1,7 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
 import authRoutes from './routes/authRoutes.js';
 import productRoutes from './routes/productRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
@@ -10,36 +10,72 @@ import adminRoutes from './routes/adminRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import assistantRoutes from './routes/assistantRoutes.js';
 
-dotenv.config();
-
 const app = express();
 const PORT = process.env.PORT || 5000;
 const DB_NAME = process.env.DB_NAME || 'GreenBasket';
 
+const normalizeOrigin = (value) => (typeof value === 'string' ? value.trim().replace(/\/+$/, '') : '');
+
 const allowedOrigins = [
   'http://localhost:3000',
-  process.env.CLIENT_URL,
+  normalizeOrigin(process.env.CLIENT_URL),
   'https://greenbasket-client-three.vercel.app',
 ].filter(Boolean);
 
 const localOriginPattern = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i;
 const vercelPreviewPattern = /^https:\/\/(?:[a-z0-9-]+\.)*vercel\.app$/i;
 
-const isAllowedOrigin = (origin) =>
-  allowedOrigins.includes(origin) ||
-  localOriginPattern.test(origin) ||
-  vercelPreviewPattern.test(origin);
+const isAllowedOrigin = (origin) => {
+  const normalized = normalizeOrigin(origin);
+  return (
+    allowedOrigins.includes(normalized) ||
+    localOriginPattern.test(normalized) ||
+    vercelPreviewPattern.test(normalized)
+  );
+};
 
-// One CORS instance for the whole app (including Google auth).
-app.use(
-  cors({
-    origin: (origin, cb) => {
-      if (!origin || isAllowedOrigin(origin)) return cb(null, true);
-      return cb(new Error('Not allowed by CORS'));
-    },
-    credentials: true,
-  })
-);
+const corsOptions = {
+  origin: (origin, cb) => {
+    if (!origin || isAllowedOrigin(origin)) return cb(null, true);
+    return cb(Object.assign(new Error(`Origin not allowed by CORS: ${origin}`), { status: 403 }));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
+
+// One CORS instance for the whole app (including preflight OPTIONS and Google auth).
+app.use(cors(corsOptions));
+
+// Cached MongoDB connection helper (safe for Vercel serverless cold starts)
+let connectPromise = null;
+
+async function connectDB() {
+  if (mongoose.connection.readyState === 1) return mongoose.connection;
+
+  const mongoUri = (process.env.MONGO_URI || process.env.MONGODB_URI || '').trim();
+  if (!mongoUri) {
+    throw Object.assign(new Error('Database is not configured (MONGO_URI missing).'), { status: 503 });
+  }
+
+  if (!connectPromise) {
+    connectPromise = mongoose
+      .connect(mongoUri, {
+        dbName: DB_NAME,
+        serverSelectionTimeoutMS: 10000,
+      })
+      .then((conn) => {
+        console.log(`MongoDB connected successfully (db: ${DB_NAME})`);
+        return conn;
+      })
+      .catch((error) => {
+        connectPromise = null;
+        throw error;
+      });
+  }
+
+  return connectPromise;
+}
 
 // Stripe webhook needs the raw body for signature verification.
 // Registered before express.json so the payload arrives as a Buffer.
@@ -48,6 +84,22 @@ if (process.env.STRIPE_WEBHOOK_SECRET) {
 }
 
 app.use(express.json());
+
+// Ensure MongoDB is connected before handling any /api/* route on serverless cold starts.
+app.use('/api', async (req, res, next) => {
+  if (req.method === 'OPTIONS' || req.path === '/auth/logout') return next();
+  try {
+    await connectDB();
+    return next();
+  } catch (error) {
+    return next(
+      Object.assign(new Error(error?.message || 'Database connection failed. Please try again.'), {
+        status: error?.status || 503,
+      })
+    );
+  }
+});
+
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
@@ -82,24 +134,11 @@ app.use((err, req, res, next) => {
   });
 });
 
-// MongoDB connection helper (reuses existing connection on serverless)
-async function connectDB() {
-  if (mongoose.connection.readyState >= 1) return;
-  const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
-  if (!mongoUri) {
-    console.log('MONGO_URI missing in .env; starting server without DB');
-    return;
-  }
-  await mongoose.connect(mongoUri, { dbName: DB_NAME });
-  console.log(`MongoDB connected successfully (db: ${DB_NAME})`);
-}
-
-connectDB().catch((error) => {
-  console.error('MongoDB connection error:', error.message);
-});
-
 // Local development server
-if (process.env.NODE_ENV !== 'production') {
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+  connectDB().catch((error) => {
+    console.error('MongoDB connection error:', error.message);
+  });
   app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
   });

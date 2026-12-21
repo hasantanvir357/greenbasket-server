@@ -1,10 +1,23 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
+function extractCookieToken(cookieHeader = '') {
+  const parts = String(cookieHeader).split(';');
+  for (const part of parts) {
+    const [rawName, ...rest] = part.trim().split('=');
+    if (rawName === 'gb_token') {
+      const value = rest.join('=').trim();
+      if (value) return decodeURIComponent(value);
+    }
+  }
+  return null;
+}
+
 export const protect = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization || '';
-    const token = authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
+    const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
+    const token = bearerToken || extractCookieToken(req.headers.cookie);
 
     if (!token) {
       return res.status(401).json({
