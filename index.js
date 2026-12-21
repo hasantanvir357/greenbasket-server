@@ -16,17 +16,17 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const DB_NAME = process.env.DB_NAME || 'GreenBasket';
 
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:3000',
-    credentials: true,
-  })
-);
+const allowedOrigins = [
+  'http://localhost:3000',
+  process.env.CLIENT_URL,
+  'https://greenbasket-client-three.vercel.app',
+].filter(Boolean);
+
 app.use(
   cors({
     origin: (origin, cb) => {
       if (!origin) return cb(null, true);
-      if (origin.includes('localhost') || origin.endsWith('.vercel.app')) {
+      if (allowedOrigins.includes(origin) || origin.includes('localhost') || origin.endsWith('.vercel.app')) {
         return cb(null, true);
       }
       return cb(new Error('Not allowed by CORS'));
@@ -76,24 +76,27 @@ app.use((err, req, res, next) => {
   });
 });
 
-async function startServer() {
-  try {
-    const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
-
-    if (mongoUri) {
-      await mongoose.connect(mongoUri, { dbName: DB_NAME });
-      console.log(`MongoDB connected successfully (db: ${DB_NAME})`);
-    } else {
-      console.log('MONGO_URI missing in .env; starting server without DB');
-    }
-
-    app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`);
-    });
-  } catch (error) {
-    console.error('Failed to start server:', error.message);
-    process.exit(1);
+// MongoDB connection helper (reuses existing connection on serverless)
+async function connectDB() {
+  if (mongoose.connection.readyState >= 1) return;
+  const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
+  if (!mongoUri) {
+    console.log('MONGO_URI missing in .env; starting server without DB');
+    return;
   }
+  await mongoose.connect(mongoUri, { dbName: DB_NAME });
+  console.log(`MongoDB connected successfully (db: ${DB_NAME})`);
 }
 
-startServer();
+connectDB().catch((error) => {
+  console.error('MongoDB connection error:', error.message);
+});
+
+// Local development server
+if (process.env.NODE_ENV !== 'production') {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;
