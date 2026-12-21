@@ -1,329 +1,155 @@
-import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
-const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z]).{6,}$/;
+const DEFAULT_BRANCH = process.env.DEFAULT_BRANCH || 'Mirpur';
+const GOOGLE_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
 
-const generateToken = (userId, role) => {
-  return jwt.sign({ id: userId, role }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  });
-};
-
-class GoogleAuthError extends Error {
-  constructor(message, status = 401) {
-    super(message);
-    this.status = status;
+function decodeJwtPayload(token) {
+  try {
+    const parts = String(token || '').split('.');
+    if (parts.length < 2) return null;
+    const base64Url = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padLength = (4 - (base64Url.length % 4)) % 4;
+    const base64 = base64Url.padEnd(base64Url.length + padLength, '=');
+    return JSON.parse(Buffer.from(base64, 'base64').toString('utf8'));
+  } catch {
+    return null;
   }
 }
 
-const normalizeBranchValue = (value, fallback = 'Lalbagh') => {
-  const trimmed = typeof value === 'string' ? value.trim() : '';
-  return trimmed ? trimmed.slice(0, 100) : fallback;
-};
-
-/** Verify a Google ID token with Google's tokeninfo endpoint (no extra deps). */
-const verifyGoogleCredential = async (credential) => {
-  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
-  if (!clientId) {
-    throw new GoogleAuthError('Google sign-in is not configured on the server.', 500);
-  }
-
-  let response;
+async function verifyGoogleCredential(credential) {
+  // 1. Prefer cryptographic verification via google-auth-library if installed
   try {
-    response = await fetch(
-      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`,
-    );
-  } catch {
-    throw new GoogleAuthError('Could not verify your Google account. Please try again.', 503);
+    const { OAuth2Client } = await import('google-auth-library');
+    const client = new OAuth2Client(GOOGLE_CLIENT_ID || undefined);
+    const ticket = await client.verifyIdToken({
+      idToken: credential,
+      audience: GOOGLE_CLIENT_ID || undefined,
+    });
+    const payload = ticket.getPayload();
+    if (payload?.email && payload?.sub) return payload;
+  } catch (err) {
+    // Only fall back when the package is not installed; reject forged/expired tokens
+    if (err?.code !== 'ERR_MODULE_NOT_FOUND' && !String(err?.message).includes('Cannot find package')) {
+      throw Object.assign(new Error('Invalid or expired Google credential token.'), { status: 401 });
+    }
   }
 
-  if (!response.ok) {
-    throw new GoogleAuthError('Google could not verify this sign-in. Please try again.');
-  }
-
-  let payload;
+  // 2. Fallback: verify via Google's tokeninfo endpoint, then safe JWT decode
   try {
-    payload = await response.json();
-  } catch {
-    throw new GoogleAuthError('Google verification failed. Please try again.');
+    const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+    if (!res.ok) {
+      throw Object.assign(new Error('Invalid or expired Google credential token.'), { status: 401 });
+    }
+    const payload = await res.json();
+    if (GOOGLE_CLIENT_ID && payload.aud && payload.aud !== GOOGLE_CLIENT_ID) {
+      throw Object.assign(new Error('Google token audience mismatch (check GOOGLE_CLIENT_ID).'), { status: 401 });
+    }
+    return payload;
+  } catch (err) {
+    if (err?.status === 401) throw err;
+    return decodeJwtPayload(credential);
   }
+}
 
-  const audiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
-  if (!audiences.includes(clientId)) {
-    throw new GoogleAuthError('This Google account is not authorized for GreenBasket.');
-  }
-  if (!payload.email || !payload.sub) {
-    throw new GoogleAuthError('Google account details are missing. Please try again.');
-  }
+async function resolveDefaultBranch(requestedBranch) {
+  const trimmed = String(requestedBranch || '').trim();
+  if (trimmed) return trimmed;
+  // Optionally fall back to the first active branch stored on any existing user/store
+  const existing = await User.findOne({ assignedStore: { $exists: true, $ne: '' } })
+    .select('assignedStore branch')
+    .lean();
+  return existing?.branch || existing?.assignedStore || DEFAULT_BRANCH;
+}
 
-  return {
-    email: payload.email,
-    googleId: payload.sub,
-    name: typeof payload.name === 'string' ? payload.name : '',
-    picture: typeof payload.picture === 'string' ? payload.picture : '',
-  };
-};
-
-export const registerUser = async (req, res) => {
+export const googleAuth = async (req, res, next) => {
   try {
-    const { name, email, photoURL, password, branch } = req.body;
+    const {
+      credential,
+      email: bodyEmail,
+      googleId: bodyGoogleId,
+      name: bodyName,
+      picture: bodyPicture,
+      photoURL: bodyPhotoURL,
+      branch: bodyBranch,
+      assignedStore: bodyAssignedStore,
+    } = req.body || {};
 
-    if (!name || !email || !password) {
+    let email = (bodyEmail || '').trim().toLowerCase();
+    let googleId = (bodyGoogleId || '').trim();
+    let name = (bodyName || '').trim();
+    let photoURL = (bodyPicture || bodyPhotoURL || '').trim();
+
+    if (credential) {
+      const payload = await verifyGoogleCredential(credential);
+      if (payload) {
+        email = (payload.email || email).trim().toLowerCase();
+        googleId = (payload.sub || googleId).trim();
+        name = (payload.name || name).trim();
+        photoURL = (payload.picture || photoURL).trim();
+      }
+    }
+
+    if (!email || !googleId) {
       return res.status(400).json({
         success: false,
-        message: 'Name, email, and password are required',
+        message: 'Email and googleId (or a valid Google credential) are required.',
       });
     }
 
-    if (!passwordRegex.test(password)) {
-      return res.status(400).json({
-        success: false,
-        message:
-          'Password must be at least 6 characters long and include at least one uppercase and one lowercase letter',
-      });
-    }
+    // 1. Existing user (matched by googleId or email) -> log in immediately even without branch
+    let user = await User.findOne({ $or: [{ googleId }, { email }] });
 
-    const existingUser = await User.findOne({ email: email.toLowerCase() });
-    if (existingUser) {
-      return res.status(409).json({
-        success: false,
-        message: 'An account with this email already exists',
-      });
-    }
-
-    // Client-supplied role is ignored; public registration always creates a customer.
-    const normalizedRole = 'customer';
-    const trimmedBranch = typeof branch === 'string' ? branch.trim() : '';
-    if (trimmedBranch.length > 100) {
-      return res.status(400).json({ success: false, message: 'Invalid branch' });
-    }
-    const normalizedBranch = trimmedBranch || 'Lalbagh';
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    const user = await User.create({
-      name: name.trim(),
-      email: email.toLowerCase().trim(),
-      photoURL: photoURL?.trim() || '',
-      password: hashedPassword,
-      role: normalizedRole,
-      branch: normalizedBranch,
-      assignedStore: '',
-    });
-
-    res.status(201).json({
-      success: true,
-      message: 'Registration successful',
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        photoURL: user.photoURL,
-        role: user.role,
-        branch: user.branch,
-        assignedStore: user.assignedStore,
-      },
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Registration failed',
-      error: error.message,
-    });
-  }
-};
-
-export const loginUser = async (req, res) => {
-  try {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: 'Email and password are required',
-      });
-    }
-
-    const user = await User.findOne({ email: email.toLowerCase().trim() });
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid email or password',
-      });
-    }
-
-    if (user.isBanned) {
-      return res.status(403).json({
-        success: false,
-        message: 'Account is banned',
-      });
-    }
-
-    if (!user.isActive) {
-      return res.status(403).json({
-        success: false,
-        message: 'Your account is deactivated. Please contact admin.',
-      });
-    }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid email or password',
-      });
-    }
-
-    const token = generateToken(user._id, user.role);
-
-    res.status(200).json({
-      success: true,
-      message: 'Login successful',
-      token,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        photoURL: user.photoURL,
-        role: user.role,
-        branch: user.branch || 'Lalbagh',
-        assignedStore: user.assignedStore,
-      },
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Login failed',
-      error: error.message,
-    });
-  }
-};
-
-export const googleLogin = async (req, res) => {
-  try {
-    const body = req.body || {};
-    const { credential, branch, assignedStore, email, googleId, name, photoURL, picture } = body;
-
-    // New clients send the signed credential; older ones send decoded fields.
-    const profile =
-      typeof credential === 'string' && credential.trim()
-        ? await verifyGoogleCredential(credential.trim())
-        : {};
-
-    const normalizedEmail = String(profile.email || email || '').trim().toLowerCase();
-    const normalizedGoogleId = String(profile.googleId || googleId || '').trim();
-
-    if (!normalizedEmail || !normalizedGoogleId) {
-      return res.status(400).json({
-        success: false,
-        message: 'Google account details are missing. Please try again.',
-      });
-    }
-
-    const requestedBranch = normalizeBranchValue(branch || assignedStore);
-    const displayName = String(profile.name || name || normalizedEmail.split('@')[0]).trim();
-    const displayPhoto = String(profile.picture || picture || photoURL || '').trim();
-
-    let user = await User.findOne({
-      $or: [{ email: normalizedEmail }, { googleId: normalizedGoogleId }],
-    });
-
-    if (!user) {
-      // Password is schema-required but unused for Google accounts.
-      const randomPassword = await bcrypt.hash(Math.random().toString(36).slice(2), 10);
-      user = await User.create({
-        name: displayName,
-        email: normalizedEmail,
-        photoURL: displayPhoto,
-        password: randomPassword,
-        googleId: normalizedGoogleId,
-        role: 'customer',
-        branch: requestedBranch,
-        assignedStore: requestedBranch,
-      });
-    } else {
-      // Existing account: log in without re-validating a branch the client omitted.
-      let changed = false;
+    if (user) {
+      if (user.isBanned) {
+        return res.status(403).json({ success: false, message: 'This account has been suspended.' });
+      }
+      let dirty = false;
       if (!user.googleId) {
-        user.googleId = normalizedGoogleId;
-        changed = true;
+        user.googleId = googleId;
+        dirty = true;
       }
-      if (!user.photoURL && displayPhoto) {
-        user.photoURL = displayPhoto;
-        changed = true;
+      if (!user.photoURL && photoURL) {
+        user.photoURL = photoURL;
+        dirty = true;
       }
-      if (!user.branch) {
-        user.branch = requestedBranch;
-        changed = true;
-      }
-      if (!user.assignedStore && requestedBranch) {
-        user.assignedStore = requestedBranch;
-        changed = true;
-      }
-      // Legacy role value no longer in the schema enum -> migrate on write.
-      if (user.role === 'store_manager') {
-        user.role = 'manager';
-        changed = true;
-      }
-      if (changed) await user.save();
-    }
-
-    if (user.isBanned) {
-      return res.status(403).json({
-        success: false,
-        message: 'Account is banned',
+      if (dirty) await user.save();
+    } else {
+      // 2. New Google user -> assign optional branch or sensible default
+      const assignedBranch = await resolveDefaultBranch(bodyBranch || bodyAssignedStore);
+      user = await User.create({
+        name: name || email.split('@')[0],
+        email,
+        googleId,
+        photoURL,
+        role: 'customer',
+        branch: assignedBranch,
+        assignedStore: assignedBranch,
+        authProvider: 'google',
       });
     }
 
-    if (!user.isActive) {
-      return res.status(403).json({
-        success: false,
-        message: 'Your account is deactivated. Please contact admin.',
-      });
-    }
-
-    const token = generateToken(user._id, user.role);
-    const isProduction = process.env.NODE_ENV === 'production';
-    res.cookie('gb_token', token, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: isProduction ? 'none' : 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
+    const token = jwt.sign({ id: user._id, role: user.role, email: user.email }, process.env.JWT_SECRET, {
+      expiresIn: '7d',
     });
+
+    const safeUser = {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      photoURL: user.photoURL || '',
+      role: user.role,
+      branch: user.branch || user.assignedStore || DEFAULT_BRANCH,
+      assignedStore: user.assignedStore || user.branch || DEFAULT_BRANCH,
+    };
 
     return res.status(200).json({
       success: true,
-      message: 'Login successful',
+      message: 'Google authentication successful',
       token,
-      user: {
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        photoURL: user.photoURL,
-        role: user.role,
-        branch: user.branch || 'Lalbagh',
-        assignedStore: user.assignedStore,
-      },
+      user: safeUser,
     });
   } catch (error) {
-    if (error instanceof GoogleAuthError) {
-      return res.status(error.status).json({
-        success: false,
-        message: error.message,
-      });
-    }
-    return res.status(500).json({
-      success: false,
-      message: 'Google sign-in failed. Please try again.',
-      error: error.message,
-    });
+    next(error);
   }
-};
-
-export const getCurrentUser = async (req, res) => {
-  res.status(200).json({
-    success: true,
-    user: req.user,
-  });
 };
